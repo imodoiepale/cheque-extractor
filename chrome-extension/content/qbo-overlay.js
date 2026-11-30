@@ -1531,7 +1531,22 @@
     return 'saved_unverified';
   }
 
+  // Intuit's sign-in and connect pages are not QuickBooks: no overlay there.
+  // The connect page can end on "Uh oh, there's a connection problem. Sorry,
+  // but Kyriq didn't connect" (Michael, 30 Nov) and nothing told the panel.
+  function watchIntuitConnectError() {
+    if (location.hostname !== 'appcenter.intuit.com') return;
+    let tries = 0;
+    const timer = setInterval(() => {
+      if (/didn.t connect|connection problem/i.test(document.body?.innerText || '')) {
+        clearInterval(timer);
+        safeSendMessage({ type: 'QB_CONNECT_PAGE_ERROR' }).catch(() => {});
+      } else if (++tries > 30) clearInterval(timer);
+    }, 1000);
+  }
+
   function init() {
+    if (/^(appcenter|accounts)\.intuit\.com$/.test(location.hostname)) { watchIntuitConnectError(); return; }
     injectOverlayHideStyles();
     startApprovedRefresh();
     fetchInitialUIState(); // hide immediately if sidepanel is closed + mode is whenOpen
