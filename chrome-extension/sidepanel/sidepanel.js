@@ -424,6 +424,14 @@ chrome.runtime.onMessage.addListener((msg) => {
       return;
     }
 
+    case 'QB_CONNECT_FAILED': {
+      const text = 'QuickBooks (Intuit) could not connect with the login it is signed in with, and Kyriq already tried twice. ' +
+        'On that page click "Not You?" to choose the right login, or click "Use a different QuickBooks login" here.';
+      if (!connectInfo(text, false) || currentView !== 'qb-connect') showWarningBanner(text);
+      dbg('Intuit showed its "connection problem" page twice', 'error');
+      return;
+    }
+
     // Logs forwarded from the QB content script so the user can see what's
     // happening on the page (e.g. row matching, click results) in the
     // sidepanel debug panel.
@@ -447,13 +455,25 @@ function backgroundRefresh(force) {
 // 60s. GET_CHECKS is served from the SW's 30s cache, so this is cheap.
 setInterval(() => backgroundRefresh(false), 60000);
 
+// The message under the Connect button; red when it reports a failure.
+function connectInfo(text, ok = true) {
+  const el = $('#qb-connect-info');
+  if (!el) return false;
+  el.className = 'alert ' + (ok ? 'alert-success' : 'alert-error');
+  el.textContent = text;
+  el.style.display = '';
+  return true;
+}
+
 async function handleQBOAuthComplete(msg) {
-  dbg(`QB OAuth completed${msg.company ? ' for ' + msg.company : ''} — auto-refreshing connections`, 'success');
-  const infoEl = $('#qb-connect-info');
-  if (infoEl) {
-    infoEl.textContent = `Connected${msg.company ? ' to ' + msg.company : ''}! Loading your workspace…`;
-    infoEl.style.display = '';
+  if (msg.error) {
+    const text = `QuickBooks did not connect (${msg.error}). Click Connect QuickBooks Online to try again.`;
+    dbg(`QB OAuth came back with an error: ${msg.error}`, 'error');
+    if (!connectInfo(text, false) || currentView !== 'qb-connect') showWarningBanner(text);
+    return;
   }
+  dbg(`QB OAuth completed${msg.company ? ' for ' + msg.company : ''} — auto-refreshing connections`, 'success');
+  connectInfo(`Connected${msg.company ? ' to ' + msg.company : ''}! Loading your workspace…`);
   try {
     showLoading('Connecting QuickBooks...');
     const res = await sendMsg({ type: 'GET_CONNECTIONS' });
@@ -2793,8 +2813,7 @@ function bindEvents() {
     dbg(`OPEN_QB_AUTH response: ${JSON.stringify(res)}`);
     if (res?.success) {
       dbg(`QB OAuth tab opened: ${res.url}`, 'success');
-      const infoEl = $('#qb-connect-info');
-      if (infoEl) { infoEl.textContent = 'QuickBooks opened in a new tab. Authorize, then click "I\'ve Connected" below.'; infoEl.style.display = ''; }
+      connectInfo('QuickBooks opened in a new tab. Authorize, then click "I\'ve Connected" below.');
     } else {
       dbg(`QB auth error: ${res?.error || 'no response from service worker'}`, 'error');
       alert(`Could not open QuickBooks: ${res?.error || 'Service worker not responding. Try reloading the extension.'}`);

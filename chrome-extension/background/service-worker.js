@@ -1284,6 +1284,37 @@ async function runFullMatch(extractedChecks) {
   return results;
 }
 
+// The Intuit sign-in link for connecting a company. { url } or { error }.
+let _qbAuthRetryAt = 0;
+async function fetchQbAuthUrl(s) {
+  const bootstrap = getBootstrapConfig();
+  // Use frontendUrl (kyriq.com) first — it has the correct registered redirect_uri.
+  // Fall back to backendUrl if frontendUrl is not set.
+  const qbAuthHost = (bootstrap.frontendUrl || bootstrap.backendUrl || '').replace(/\/$/, '');
+  if (!qbAuthHost) return { error: 'No frontend or backend URL configured' };
+  try {
+    const get = (token) => fetch(`${qbAuthHost}/api/qbo/auth?source=extension`, {
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
+    });
+    let apiRes = await get(s.access_token);
+    if (apiRes.status === 401 && s.refresh_token) {
+      // Stale access token: refresh once and retry.
+      const refreshed = await supabaseAuth('token?grant_type=refresh_token', { refresh_token: s.refresh_token }).catch(() => null);
+      if (refreshed?.access_token) { await saveSession(refreshed); apiRes = await get(refreshed.access_token); }
+    }
+    const data = await apiRes.json().catch(() => ({}));
+    if (!apiRes.ok || !data.authUrl) {
+      const why = apiErrorText(data, `Server returned ${apiRes.status}`);
+      logErr('fetchQbAuthUrl: error from ' + qbAuthHost, why);
+      return { error: why };
+    }
+    return { url: data.authUrl };
+  } catch (e) {
+    logErr('fetchQbAuthUrl failed', e);
+    return { error: `Network error: ${e.message}` };
+  }
+}
+
 // ── Message handler ──────────────────────────────────────────
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   const handler = async () => {
@@ -1371,35 +1402,31 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         case 'OPEN_QB_AUTH': {
           const s = await getSession();
           if (!s?.access_token) return { error: 'Not logged in. Please sign in first.' };
-          const bootstrap = getBootstrapConfig();
-          // Use frontendUrl (kyriq.com) first — it has the correct registered redirect_uri.
-          // Fall back to backendUrl if frontendUrl is not set.
-          const qbAuthHost = (bootstrap.frontendUrl || bootstrap.backendUrl || '').replace(/\/$/, '');
-          if (!qbAuthHost) return { error: 'No frontend or backend URL configured' };
-          log('OPEN_QB_AUTH: fetching Intuit auth URL from', qbAuthHost);
-          try {
-            const get = (token) => fetch(`${qbAuthHost}/api/qbo/auth?source=extension`, {
-              headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
-            });
-            let apiRes = await get(s.access_token);
-            if (apiRes.status === 401 && s.refresh_token) {
-              // Stale access token: refresh once and retry.
-              const refreshed = await supabaseAuth('token?grant_type=refresh_token', { refresh_token: s.refresh_token }).catch(() => null);
-              if (refreshed?.access_token) { await saveSession(refreshed); apiRes = await get(refreshed.access_token); }
+          const link = await fetchQbAuthUrl(s);
+          if (link.error) return link;
+          log('OPEN_QB_AUTH: opening Intuit OAuth page', link.url);
+          await chrome.tabs.create({ url: link.url });
+          return { success: true, url: link.url };
+        }
+        case 'QB_CONNECT_PAGE_ERROR': {
+          // Intuit's own page: "Uh oh, there's a connection problem. Sorry, but
+          // Kyriq didn't connect. Please try again later" (Michael, 30 Nov). It
+          // never reaches Kyriq, so try once more with a fresh link in the same
+          // tab; if that fails too, say so in the panel.
+          const tabId = sender?.tab?.id;
+          const s = await getSession();
+          if (tabId && s?.access_token && Date.now() - _qbAuthRetryAt > 120000) {
+            _qbAuthRetryAt = Date.now();
+            const link = await fetchQbAuthUrl(s);
+            if (link.url) {
+              log('QB_CONNECT_PAGE_ERROR: retrying once with a fresh link');
+              await chrome.tabs.update(tabId, { url: link.url });
+              return { retried: true };
             }
-            const data = await apiRes.json().catch(() => ({}));
-            if (!apiRes.ok || !data.authUrl) {
-              const why = apiErrorText(data, `Server returned ${apiRes.status}`);
-              logErr('OPEN_QB_AUTH: error from ' + qbAuthHost, why);
-              return { error: why };
-            }
-            log('OPEN_QB_AUTH: opening Intuit OAuth page', data.authUrl);
-            await chrome.tabs.create({ url: data.authUrl });
-            return { success: true, url: data.authUrl };
-          } catch (e) {
-            logErr('OPEN_QB_AUTH fetch failed', e);
-            return { error: `Network error: ${e.message}` };
           }
+          logErr('QB_CONNECT_PAGE_ERROR: Intuit refused the connection');
+          chrome.runtime.sendMessage({ type: 'QB_CONNECT_FAILED' }).catch(() => {});
+          return { retried: false };
         }
         case 'GET_CONNECTIONS': {
           log('GET_CONNECTIONS');
@@ -2831,11 +2858,20 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   log('QB OAuth complete tab detected — closing and notifying sidepanel', { tabId, url });
 
   // Extract company name from URL if present
-  let company = '';
+  let company = '', error = '';
   try {
     const urlObj = new URL(url);
     company = urlObj.searchParams.get('company') || '';
+    error = urlObj.searchParams.get('error') || '';
   } catch (_) {}
+
+  // An earlier attempt can leave Intuit's connect page open (often on its
+  // error). Once a company is connected it only confuses: close it.
+  if (!error) {
+    chrome.tabs.query({ url: 'https://appcenter.intuit.com/*' })
+      .then(tabs => tabs.filter(t => (t.url || '').includes('/connect/oauth2')).forEach(t => chrome.tabs.remove(t.id).catch(() => {})))
+      .catch(() => {});
+  }
 
   // Close the OAuth tab after a brief delay so the page renders first
   setTimeout(() => {
@@ -2843,7 +2879,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
   }, 1500);
 
   // Notify all extension views (sidepanel, popup) about the completion
-  chrome.runtime.sendMessage({ type: 'QB_OAUTH_COMPLETE', company }).catch(() => {});
+  chrome.runtime.sendMessage({ type: 'QB_OAUTH_COMPLETE', company, error }).catch(() => {});
 });
 
 // ── Badge update ─────────────────────────────────────────────
