@@ -3,6 +3,50 @@ import { requireCapability } from '@/lib/match-helpers';
 import { createServiceClient } from '@/lib/supabase/api';
 import { cleanText, isIsoDate, isMissingObject } from '@/lib/batch-helpers';
 import { auditLog } from '@/lib/team-helpers';
+import { buildCheckReport, checkReportCsv, type CheckRow, type DateBasis } from '@/lib/check-report';
+
+const CHECK_COLS =
+  'id, job_id, realm_id, check_number, payee, amount, check_date, bank_name, status, confidence_summary, created_at, updated_at, approved_at';
+
+/**
+ * Every check of the firm, the job -> company map and the company names. The
+ * caller's own client, so RLS scopes it; tenant_id is pinned as well.
+ * ponytail: reads all of a firm's checks (20k cap) and filters in Node. Fine
+ * at today's volumes; the upgrade is a SQL view grouped by month and status.
+ */
+async function loadCheckData(supabase: any, tenantId: string) {
+  const rows: CheckRow[] = [];
+  for (let off = 0; off < 20000; off += 1000) {
+    const { data, error } = await supabase
+      .from('checks')
+      .select(CHECK_COLS)
+      .eq('tenant_id', tenantId)
+      .order('created_at', { ascending: true })
+      .range(off, off + 999);
+    if (error) throw error;
+    rows.push(...((data || []) as CheckRow[]));
+    if (!data || data.length < 1000) break;
+  }
+  const jobIds = Array.from(new Set(rows.map((r) => r.job_id).filter(Boolean))) as string[];
+  const jobRealm: Record<string, string | null> = {};
+  for (let i = 0; i < jobIds.length; i += 200) {
+    // realm_id on check_jobs is migration 057; without it every job is "no company".
+    const { data, error } = await supabase
+      .from('check_jobs')
+      .select('job_id, realm_id')
+      .eq('tenant_id', tenantId)
+      .in('job_id', jobIds.slice(i, i + 200));
+    if (error) break;
+    for (const j of data || []) jobRealm[j.job_id] = j.realm_id ?? null;
+  }
+  const companyNames: Record<string, string | null> = {};
+  const { data: conns } = await supabase
+    .from('qb_connections')
+    .select('realm_id, company_name')
+    .eq('tenant_id', tenantId);
+  for (const c of conns || []) companyNames[c.realm_id] = c.company_name ?? null;
+  return { rows, jobRealm, companyNames };
+}
 
 /**
  * GET /api/reports/summary — the Reports page (CHECKLIST section 13)
@@ -117,6 +161,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   const realmId = cleanText(req.query.realm_id, 64);
   const account = cleanText(req.query.account, 200);
   const batchId = cleanText(req.query.batch_id, 64);
+  const basis: DateBasis = req.query.basis === 'uploaded' ? 'uploaded' : 'check_date';
 
   const { data, error } = await ctx.supabase.rpc('report_summary', {
     p_tenant_id: ctx.tenantId,
@@ -148,8 +193,20 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   }
 
+  let checks = null;
+  try {
+    const cd = await loadCheckData(ctx.supabase, ctx.tenantId);
+    checks = buildCheckReport(cd.rows, {
+      from, to, basis, realmId, account,
+      jobRealm: cd.jobRealm, companyNames: cd.companyNames,
+      rowLimit: wantsCsv ? 5000 : 300,
+    });
+  } catch (err: any) {
+    console.error('[reports] check report failed:', err?.message);
+  }
+
   if (!wantsCsv) {
-    return res.status(200).json({ report: data });
+    return res.status(200).json({ report: { ...(data as object), checks } });
   }
 
   const name = `kyriq-report-${from}-to-${to}.csv`;
@@ -187,5 +244,21 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
-  return res.status(200).send(toCsv(data));
+  if (!checks) return res.status(200).send(toCsv(data));
+  const t = checks.totals;
+  const header = [
+    ['Kyriq check report'],
+    ['From', from], ['To', to],
+    ['Counted by', basis === 'uploaded' ? 'Upload date' : 'Check date'],
+    ['Company (realm id)', realmId ?? 'All'], ['Bank / account contains', account ?? 'All'],
+    [],
+    ['Checks', String(t.checks)], ['Total amount', t.amount.toFixed(2)],
+    ['Approved', String(t.approved)], ['Approved amount', t.approvedAmount.toFixed(2)],
+    ['Open', String(t.open)], ['Open amount', t.openAmount.toFixed(2)],
+    ['Rejected', String(t.rejected)], ['Possible duplicates', String(t.duplicates)],
+    ['No check date (not in range)', String(t.undated)],
+    [],
+    ...checks.recommendations.map((r) => [`Recommendation (${r.severity})`, `${r.title}. ${r.detail}`]),
+  ];
+  return res.status(200).send(checkReportCsv(checks, header));
 }

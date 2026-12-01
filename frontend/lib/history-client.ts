@@ -1,6 +1,7 @@
 'use client';
 
 import { createClient } from '@/lib/supabase/client';
+import type { CheckReport, DateBasis } from '@/lib/check-report';
 import { productRole, type ProductRole } from '@/lib/roles';
 import type { BatchPayload } from '@/lib/batch-state';
 
@@ -67,6 +68,8 @@ export interface ReportSummary {
   companies: { realm_id: string; company_name: string | null; batches: number }[];
   rows: ReportRow[];
   row_limit: number;
+  /** Counted from the checks themselves (lib/check-report.ts); null if that read failed. */
+  checks: CheckReport | null;
 }
 
 export interface ReportRow {
@@ -184,6 +187,7 @@ export interface ReportFilters {
   realmId?: string | null;
   account?: string | null;
   batchId?: string | null;
+  basis?: DateBasis;
 }
 
 export function reportQuery(f: ReportFilters): URLSearchParams {
@@ -193,6 +197,7 @@ export function reportQuery(f: ReportFilters): URLSearchParams {
   if (f.realmId) q.set('realm_id', f.realmId);
   if (f.account) q.set('account', f.account);
   if (f.batchId) q.set('batch_id', f.batchId);
+  if (f.basis) q.set('basis', f.basis);
   return q;
 }
 
