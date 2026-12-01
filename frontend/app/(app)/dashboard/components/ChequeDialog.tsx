@@ -169,7 +169,7 @@ export default function ChequeDialog({ job, selectedCheckIdx, onClose, onNavigat
                       className="w-full px-3 py-2 text-left transition-colors duration-quick ease-settle hover:bg-ink-strong/[0.04]"
                     >
                       <p className="text-xs font-medium text-ink-strong">{fmt.name}</p>
-                      <p className="text-[10px] text-ink-faint">{fmt.desc}</p>
+                      <p className="text-xs text-ink-faint">{fmt.desc}</p>
                     </button>
                   ))}
                 </div>

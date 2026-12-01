@@ -192,7 +192,7 @@ export default function ExportPage() {
                   <FileText size={15} className="shrink-0 text-ink-faint" aria-hidden />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium text-ink-strong">{job.pdf_name}</div>
-                    <div className="nums mt-0.5 text-[11px] text-ink-faint">
+                    <div className="nums mt-0.5 text-xs text-ink-faint">
                       {ext}/{job.total_checks} {t('cheques extracted')} · {fmtDate(job.completed_at || job.created_at)}
                     </div>
                   </div>
@@ -235,7 +235,7 @@ export default function ExportPage() {
                       className="h-4 w-4 accent-primary"
                     />
                     <span className="flex-1 font-medium text-ink-strong">{fmt.name}</span>
-                    <span className="nums text-[11px] text-ink-faint">{fmt.ext}</span>
+                    <span className="nums text-xs text-ink-faint">{fmt.ext}</span>
                   </label>
                 ))}
           </div>
@@ -290,7 +290,7 @@ export default function ExportPage() {
                 <span className="min-w-0 flex-1 truncate text-xs text-ink-body">
                   {jobs.find(j => j.job_id === h.jobId)?.pdf_name || h.jobId}
                 </span>
-                <span className="nums shrink-0 text-[11px] text-ink-faint">
+                <span className="nums shrink-0 text-xs text-ink-faint">
                   {h.checks} {t('cheques')} · {h.format.toUpperCase()} · {new Date(h.time).toLocaleTimeString()}
                 </span>
               </li>

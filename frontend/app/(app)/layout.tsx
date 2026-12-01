@@ -52,7 +52,7 @@ function LiveSync() {
 // One nav row recipe, shared with the admin shell's rows so the two chromes
 // read as the same product. Dark substrate, so colour comes off `shell-*`.
 const SHELL_NAV_ROW =
-  'flex items-center gap-2.5 px-2.5 py-[7px] text-[13px] font-medium rounded-input ' +
+  'flex min-h-8 items-center gap-2 px-3 py-1 text-sm font-medium rounded-input ' +
   'text-shell-muted hover:text-shell-text hover:bg-shell-text/[0.08] ' +
   'transition-[color,background-color] duration-tap ease-settle';
 
@@ -82,7 +82,7 @@ export default function AppLayout({
             it may carry a backdrop-filter of its own (rule 2). */}
         <aside className="w-60 glass-shell border-r text-shell-text hidden md:flex flex-col fixed left-0 top-0 h-screen">
           <div className="px-5 py-5 border-b border-glass-hairline-dark flex-shrink-0">
-            <Link href="/reconcile" className="flex items-center gap-2.5 font-semibold text-[15px] text-shell-text">
+            <Link href="/reconcile" className="flex items-center gap-2.5 font-semibold text-sm text-shell-text">
               <span className="inline-flex rounded-lg bg-white px-2.5 py-1.5 shadow-sm">
                 <Image src="/brand/kyriq-logo.svg" alt="Kyriq" width={73} height={30} priority />
               </span>
@@ -93,9 +93,9 @@ export default function AppLayout({
               exactly one scrollbar. */}
           <nav className="flex-1 px-3 py-3 space-y-0.5 scroll-region">
             {NAV_GROUPS.map((group, gi) => (
-              <div key={group.label || 'main'} className={gi > 0 ? 'pt-2' : undefined}>
+              <div key={group.label || 'main'} className={gi > 0 ? 'pt-3' : undefined}>
                 {group.label ? (
-                  <p className="px-2.5 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-shell-muted/70">
+                  <p className="px-3 pb-1 pt-1 text-xs font-medium text-shell-muted/70">
                     {group.label}
                   </p>
                 ) : null}
@@ -131,7 +131,7 @@ export default function AppLayout({
             <div className="px-2 py-3">
               <UserProfile />
             </div>
-            <div className="px-5 py-2 text-[11px] text-shell-muted/70 text-center">
+            <div className="px-5 py-2 text-xs text-shell-muted/70 text-center">
               Kyriq v1.0.0
             </div>
           </div>

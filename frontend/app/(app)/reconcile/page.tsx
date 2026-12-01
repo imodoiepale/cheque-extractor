@@ -60,7 +60,7 @@ const ApprovePanel = dynamic(() => import('@/components/reconcile/ApprovePanel')
 
 function Loading() {
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-24 w-full rounded-card" />
       <Skeleton className="h-64 w-full rounded-card" />
@@ -176,7 +176,7 @@ function Reconcile() {
   // zero-count batch here would render "Step 1 of 4" over nothing.
   if (resume.kind === 'migration_not_applied' || resume.kind === 'error' || resume.kind === 'unauthenticated') {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6">
+      <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
         <Header />
         <GlassCard className="flex items-start gap-3">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning-text" aria-hidden />
@@ -195,7 +195,7 @@ function Reconcile() {
   const state = batch ? batch.state : deriveBatchSteps(EMPTY_COUNTS, 'open');
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 p-4 sm:p-6">
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
       {batch ? (
         <RunHeader
           batch={batch}

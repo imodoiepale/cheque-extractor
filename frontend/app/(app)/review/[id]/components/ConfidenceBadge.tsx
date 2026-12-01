@@ -21,7 +21,7 @@ export default function ConfidenceBadge({ confidence, source }: Props) {
   return (
     <Badge tone={tone(confidence, source)} size="md">
       <span className="nums">{formatConfidence(confidence)}</span>
-      <span className="text-[10px] uppercase tracking-eyebrow">{source}</span>
+      <span className="text-xs uppercase tracking-eyebrow">{source}</span>
     </Badge>
   );
 }

@@ -242,7 +242,7 @@ export default function QBDataPreview({ entityType, data, totalCount }: QBDataPr
                         <Tr>
                           <Td colSpan={columns.length + 1} className="bg-surface-sunken/70 px-4 py-3">
                             <p className="text-eyebrow text-ink-faint">Raw record</p>
-                            <pre className="scroll-region mt-1 max-h-40 rounded-input border border-glass-hairline bg-surface/80 p-2 font-mono text-[10px] text-ink-body">
+                            <pre className="scroll-region mt-1 max-h-40 rounded-input border border-glass-hairline bg-surface/80 p-2 font-mono text-xs text-ink-body">
                               {JSON.stringify(item, null, 2)}
                             </pre>
                           </Td>

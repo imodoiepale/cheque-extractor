@@ -820,7 +820,7 @@ function UploadPageInner() {
 
   // ── Render ───────────────────────────────────────────────
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-5">
+    <div className="mx-auto max-w-5xl space-y-6 p-4 sm:p-6">
       {/* ── Step indicator ──────────────────────────────── */}
       <div className="flex items-center gap-1.5">
         {STEP_ORDER.map((s, i) => {
@@ -838,7 +838,7 @@ function UploadPageInner() {
                 {isDone ? (
                   <CheckCircle size={12} aria-hidden />
                 ) : (
-                  <span className="nums flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] border-current text-[9px] font-bold">
+                  <span className="nums flex h-3.5 w-3.5 items-center justify-center rounded-full border-[1.5px] border-current text-xs font-bold">
                     {i + 1}
                   </span>
                 )}
@@ -1139,7 +1139,7 @@ function UploadPageInner() {
                         <Eye size={14} className="text-ink-strong" aria-hidden />
                       </span>
                     </div>
-                    <span className="nums absolute left-1.5 top-1.5 rounded-input bg-ink-strong/55 px-1.5 py-0.5 text-[10px] font-medium text-ink-invert">
+                    <span className="nums absolute left-1.5 top-1.5 rounded-input bg-ink-strong/55 px-1.5 py-0.5 text-xs font-medium text-ink-invert">
                       {page.page_number}
                     </span>
                   </div>
@@ -1244,7 +1244,7 @@ function UploadPageInner() {
                           <Eye size={14} className="text-ink-strong" aria-hidden />
                         </span>
                       </div>
-                      <span className="nums absolute left-1.5 top-1.5 rounded-input bg-ink-strong/55 px-1.5 py-0.5 text-[10px] font-medium text-ink-invert">
+                      <span className="nums absolute left-1.5 top-1.5 rounded-input bg-ink-strong/55 px-1.5 py-0.5 text-xs font-medium text-ink-invert">
                         #{idx + 1}
                       </span>
                     </div>
@@ -1424,7 +1424,7 @@ function UploadPageInner() {
                     <div className="flex items-center justify-between gap-3">
                       <div>
                         <p className="text-xs font-medium text-ink-strong">{t(opt.title)}</p>
-                        <p className="nums text-[10px] text-ink-faint">{t(opt.hint)}</p>
+                        <p className="nums text-xs text-ink-faint">{t(opt.hint)}</p>
                       </div>
                       <span
                         aria-hidden
@@ -1447,7 +1447,7 @@ function UploadPageInner() {
                         disabled={step === 'starting'}
                       />
                       {selectedPages.size === 0 && (
-                        <p className="text-[10px] text-warning-text">
+                        <p className="text-xs text-warning-text">
                           Select at least one page, or choose All pages.
                         </p>
                       )}
@@ -1457,7 +1457,7 @@ function UploadPageInner() {
                   {opt.key === 'cheques' && rangeType === 'cheques' && (
                     <div className="flex items-end gap-2 pl-3 pt-1.5">
                       <label className="block">
-                        <span className="block text-[10px] text-ink-faint">From</span>
+                        <span className="block text-xs text-ink-faint">From</span>
                         <Input
                           type="number"
                           inputSize="sm"
@@ -1471,7 +1471,7 @@ function UploadPageInner() {
                       </label>
                       <span className="pb-2 text-xs text-ink-faint">to</span>
                       <label className="block">
-                        <span className="block text-[10px] text-ink-faint">To</span>
+                        <span className="block text-xs text-ink-faint">To</span>
                         <Input
                           type="number"
                           inputSize="sm"
@@ -1483,7 +1483,7 @@ function UploadPageInner() {
                           className="nums w-16"
                         />
                       </label>
-                      <span className="nums pb-2 text-[10px] text-ink-faint">of {totalChecks}</span>
+                      <span className="nums pb-2 text-xs text-ink-faint">of {totalChecks}</span>
                     </div>
                   )}
                 </div>

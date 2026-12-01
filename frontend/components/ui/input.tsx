@@ -16,7 +16,7 @@ import { cn } from '@/lib/utils';
  */
 export const inputVariants = cva(
   [
-    'w-full rounded-input border bg-white/70 px-3.5 text-sm text-ink-strong',
+    'w-full rounded-input border bg-white/70 px-3 text-sm text-ink-strong',
     'placeholder:text-ink-faint',
     'shadow-inner-track',
     'transition-[box-shadow,border-color,background-color] duration-quick ease-settle',
@@ -32,9 +32,9 @@ export const inputVariants = cva(
         valid: 'border-success-border',
       },
       inputSize: {
-        md: 'min-h-input py-2.5',
-        sm: 'min-h-[2.25rem] py-1.5 text-sm',
-        lg: 'min-h-[3rem] py-3 text-base',
+        md: 'min-h-input py-1.5',
+        sm: 'min-h-tap py-1 text-sm',
+        lg: 'min-h-input py-1.5 text-sm',
       },
     },
     defaultVariants: { state: 'default', inputSize: 'md' },
@@ -68,7 +68,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       ref={ref}
       rows={rows}
       aria-invalid={state === 'invalid' || undefined}
-      className={cn(inputVariants({ state, inputSize }), 'resize-y py-2.5', className)}
+      className={cn(inputVariants({ state, inputSize }), 'resize-y py-2', className)}
       {...props}
     />
   )
@@ -90,7 +90,7 @@ export interface FieldProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const Field = React.forwardRef<HTMLDivElement, FieldProps>(
   ({ className, label, htmlFor, hint, error, required, children, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col gap-1.5', className)} {...props}>
+    <div ref={ref} className={cn('flex flex-col gap-1', className)} {...props}>
       {label ? (
         <label htmlFor={htmlFor} className="text-sm font-medium text-ink-body">
           {label}

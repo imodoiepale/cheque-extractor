@@ -92,7 +92,7 @@ export default function QBCompanySelector({ onCompanyChange }: QBCompanySelector
         <div className="truncate text-xs font-semibold text-success-text">
           {currentCompany.companyName}
         </div>
-        <div className="text-[10px] text-success-text/80">QuickBooks connected</div>
+        <div className="text-xs text-success-text/80">QuickBooks connected</div>
       </div>
       <a
         href="/settings?tab=integrations&action=reconnect"

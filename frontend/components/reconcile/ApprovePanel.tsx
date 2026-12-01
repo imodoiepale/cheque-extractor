@@ -252,7 +252,7 @@ function Fact({
 }) {
   return (
     <GlassPanel radius="input" padding="sm" className="min-w-0">
-      <p className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wide text-ink-faint">
+      <p className="flex items-center gap-1.5 text-xs font-medium uppercase tracking-wide text-ink-faint">
         <span className="text-brand-deep">{icon}</span>
         {label}
       </p>

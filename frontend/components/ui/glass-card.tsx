@@ -90,7 +90,7 @@ export const glassPanelVariants = cva('relative text-ink-strong', {
     tone: {
       neutral: 'glass-panel',
       sunken: 'glass-track',
-      plain: 'bg-surface/60 border border-glass-hairline',
+      plain: 'bg-surface/60',
     },
     radius: {
       card: 'rounded-card',

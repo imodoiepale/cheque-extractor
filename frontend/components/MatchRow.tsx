@@ -236,7 +236,7 @@ export default function MatchRow({
               <div className="text-xs font-medium text-ink-body">
                 {check.payee || <em className="text-ink-faint">No payee</em>}
               </div>
-              {check.memo && <div className="text-[11px] italic text-ink-faint">&quot;{check.memo}&quot;</div>}
+              {check.memo && <div className="text-xs italic text-ink-faint">&quot;{check.memo}&quot;</div>}
             </>
           ) : (
             <div className="text-xs text-ink-faint">No check data</div>
@@ -274,9 +274,9 @@ export default function MatchRow({
               <div className="text-xs font-medium text-ink-body">
                 {qb_txn.payee || <em className="text-ink-faint">No payee</em>}
               </div>
-              {qb_txn.account && <div className="text-[11px] text-ink-faint">{qb_txn.account}</div>}
+              {qb_txn.account && <div className="text-xs text-ink-faint">{qb_txn.account}</div>}
               {discrepancy_amount > 0 && (
-                <div className="nums text-[11px] font-semibold text-error-text">
+                <div className="nums text-xs font-semibold text-error-text">
                   Δ {fmt(discrepancy_amount)} difference
                 </div>
               )}
@@ -647,7 +647,7 @@ function EditQBPanel({
 
   return (
     <SubPanel title="Edit QB transaction">
-      <p className="mb-3 text-[11px] text-ink-faint">
+      <p className="mb-3 text-xs text-ink-faint">
         Updates date, check # and memo directly in QuickBooks.
       </p>
       <div className="mb-3 flex flex-col gap-2">
@@ -684,7 +684,7 @@ function EditQBPanel({
           {saveError}
         </p>
       )}
-      <p className="mb-2 text-[11px] text-ink-faint">
+      <p className="mb-2 text-xs text-ink-faint">
         Amount and payee changes require editing directly in QuickBooks.
       </p>
       <div className="flex gap-2">
@@ -724,7 +724,7 @@ function ScoreBar({ label, score, max }: { label: string; score: number; max: nu
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="nums w-10 text-right text-[11px] text-ink-faint">
+      <div className="nums w-10 text-right text-xs text-ink-faint">
         {score}/{max}
       </div>
     </div>

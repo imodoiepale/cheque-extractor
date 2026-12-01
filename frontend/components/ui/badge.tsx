@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { cva, type VariantProps } from 'class-variance-authority';
+import { CheckCircle2, CircleDashed, Circle, Loader2, XCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -9,12 +10,12 @@ import { cn } from '@/lib/utils';
  * `-text` token below is verified >= 4.5:1 against its own `-bg`, not against
  * white — see the ratios recorded in globals.css.
  *
- * Status is never colour alone: StatusPill always renders a label, and takes
- * an optional glyph.
+ * Status is never colour alone: StatusPill always renders a label and a glyph
+ * (one per tone by default; pass `icon` to override, `icon={null}` to omit).
  */
 export const badgeVariants = cva(
   [
-    'inline-flex items-center gap-1.5 whitespace-nowrap rounded-full',
+    'inline-flex items-center gap-1 whitespace-nowrap rounded-full',
     'font-medium leading-none',
   ].join(' '),
   {
@@ -31,9 +32,9 @@ export const badgeVariants = cva(
         solid: 'bg-brand text-white',
       },
       size: {
-        sm: 'px-2 py-0.5 text-[11px]',
-        md: 'px-2.5 py-1 text-xs',
-        lg: 'px-3 py-1.5 text-sm',
+        sm: 'h-5 px-2 text-xs',
+        md: 'h-6 px-2 text-xs',
+        lg: 'h-7 px-3 text-sm',
       },
     },
     defaultVariants: { tone: 'neutral', size: 'md' },
@@ -70,6 +71,14 @@ export const STATUS_TONES = {
 
 export type StatusKey = keyof typeof STATUS_TONES;
 
+const TONE_ICON = {
+  success: CheckCircle2,
+  brand: CheckCircle2,
+  warning: CircleDashed,
+  error: XCircle,
+  neutral: Circle,
+} as const;
+
 export interface StatusPillProps extends Omit<BadgeProps, 'tone' | 'children'> {
   status: StatusKey;
   /** Overrides the mapped label. */
@@ -86,7 +95,9 @@ export const StatusPill = React.forwardRef<HTMLSpanElement, StatusPillProps>(
       className={className}
       {...props}
     >
-      {icon ? <span className="shrink-0">{icon}</span> : null}
+      {icon === undefined
+        ? React.createElement(status === 'processing' ? Loader2 : TONE_ICON[STATUS_TONES[status]], { size: 12, 'aria-hidden': true, className: 'shrink-0' })
+        : icon ? <span className="shrink-0">{icon}</span> : null}
       {/* Sentence case. `capitalize` title-cased every word of a label too
           ("Missing In Cheques"). */}
       {label ?? status.charAt(0).toUpperCase() + status.slice(1)}

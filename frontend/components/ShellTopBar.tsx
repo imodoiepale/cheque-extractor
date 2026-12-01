@@ -42,7 +42,7 @@ export default function ShellTopBar() {
         {/* The sidebar is hidden under md, so the wordmark lives here there. */}
         <Link
           href="/reconcile"
-          className="md:hidden mr-1 flex shrink-0 items-center gap-2 text-[15px] font-semibold text-ink-strong"
+          className="md:hidden mr-1 flex shrink-0 items-center gap-2 text-base font-semibold text-ink-strong"
         >
           <Image
             src="/brand/kyriq-app-icon.svg"

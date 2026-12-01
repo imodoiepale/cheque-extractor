@@ -157,7 +157,7 @@ export default function QBConnectionStatus() {
         {status.realmId && (
           <div className="flex items-center gap-1.5 text-ink-faint sm:col-span-2">
             <span className="font-medium">Realm ID</span>
-            <span className="nums font-mono text-[10px]">{status.realmId}</span>
+            <span className="nums font-mono text-xs">{status.realmId}</span>
           </div>
         )}
       </div>
