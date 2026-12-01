@@ -454,11 +454,13 @@ async function periodReports(svc: any, now: Date, force: boolean): Promise<Outco
 const OPEN_STATUSES = ['pending', 'matched', 'flagged', 'discrepancy'];
 
 /**
- * Numbers for one firm and one period, from check_jobs, matches and checks.
- * ponytail: open items and discrepancies are the firm's state NOW, not as of
- * the period end (matches keeps no history); "exact" means an approved match
- * with confidence_score >= 95, the bulk-approve default; duplicates are not a
- * tracked status, so they report 0. Upgrade path: a reporting view in SQL.
+ * Numbers for one firm and one period, from check_jobs and checks.
+ * Cleared and open come from checks.status: approvals made in the extension
+ * live there, and the matches table stays empty for them, which is why the
+ * November report said "0 cleared" with 25 checks approved (Michael, 1 Dec).
+ * ponytail: open items are the firm's state NOW, not as of the period end;
+ * "approved in the period" is approved_at, else the row's last update;
+ * "exact" is a read confidence >= 95%. Upgrade path: a reporting view in SQL.
  */
 async function periodStats(svc: any, tenantId: string, start: Date, end: Date) {
   const from = start.toISOString();
@@ -473,25 +475,21 @@ async function periodStats(svc: any, tenantId: string, start: Date, end: Date) {
       .gte('created_at', from)
       .lt('created_at', to),
     svc
-      .from('matches')
-      .select('realm_id, confidence_score, check_id')
+      .from('checks')
+      .select('realm_id, job_id, confidence_summary, amount, check_date')
       .eq('tenant_id', tenantId)
-      .eq('status', 'approved')
-      .gte('approved_at', from)
-      .lt('approved_at', to),
-    svc.from('matches').select('status').eq('tenant_id', tenantId).in('status', OPEN_STATUSES),
+      .in('status', ['approved', 'cleared', 'exported'])
+      .or(`and(approved_at.gte.${from},approved_at.lt.${to}),and(approved_at.is.null,updated_at.gte.${from},updated_at.lt.${to})`),
+    svc.from('checks').select('status, check_date').eq('tenant_id', tenantId).in('status', OPEN_STATUSES),
     svc.rpc('tenant_usage_state', { p_tenant_id: tenantId }),
   ]);
   for (const r of [jobsRes, clearedRes, openRes]) if (r.error) throw r.error;
 
   const cleared: any[] = clearedRes.data || [];
-  const checkIds = cleared.map((m) => m.check_id).filter(Boolean);
-  let clearedTotal = 0;
-  if (checkIds.length) {
-    const { data: checks, error } = await svc.from('checks').select('amount').in('id', checkIds).eq('tenant_id', tenantId);
-    if (error) throw error;
-    clearedTotal = (checks || []).reduce((s: number, c: any) => s + (Number(c.amount) || 0), 0);
-  }
+  const clearedTotal = cleared.reduce((s: number, c: any) => s + (Number(c.amount) || 0), 0);
+  // The span of check dates behind the figures: "November" is when the work
+  // happened, not when the checks were written, and the email says so.
+  const dates = cleared.map((c) => c.check_date).filter(Boolean).sort();
 
   const open: any[] = openRes.data || [];
   const state: any = usageRes.error ? {} : usageRes.data || {};
@@ -499,8 +497,10 @@ async function periodStats(svc: any, tenantId: string, start: Date, end: Date) {
 
   return {
     checksProcessed: (jobsRes.data || []).reduce((s: number, j: any) => s + (Number(j.total_checks) || 0), 0),
-    companies: new Set(cleared.map((m) => m.realm_id).filter(Boolean)).size,
-    exactMatches: cleared.filter((m) => Number(m.confidence_score) >= 95).length,
+    companies: new Set(cleared.map((m) => m.realm_id || m.job_id).filter(Boolean)).size,
+    exactMatches: cleared.filter((m) => Number(m.confidence_summary) >= 0.95).length,
+    firstCheckDate: dates[0] ?? null,
+    lastCheckDate: dates[dates.length - 1] ?? null,
     cleared: cleared.length,
     clearedTotal,
     openItems: open.length,

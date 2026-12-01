@@ -434,9 +434,12 @@ export const TEMPLATES = {
     subject: (v) => `${v.monthLabel || 'Monthly'} reconciliation report for ${firmOf(v)}`,
     body: (v) => ({
       paragraphs: [
-        `${v.monthLabel || 'Last month'} at ${firmOf(v)}: ${v.checksProcessed ?? 0} checks processed and ${v.cleared ?? 0} cleared in QuickBooks, totalling $${Number(v.clearedTotal ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}.`,
-        `${v.exactMatchRate ?? 0}% of checks matched exactly. ${v.openItems ?? 0} ${plural(v.openItems ?? 0, 'item carries', 'items carry')} into next month.`,
-        'The full report, with every check and its approver, is ready to export as CSV or PDF.',
+        `${v.monthLabel || 'Last month'} at ${firmOf(v)}: ${v.checksProcessed ?? 0} checks processed, and ${v.cleared ?? 0} approved, totalling $${Number(v.clearedTotal ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}.`,
+        ...(v.firstCheckDate
+          ? [`The approved checks are dated ${v.firstCheckDate}${v.lastCheckDate && v.lastCheckDate !== v.firstCheckDate ? ` to ${v.lastCheckDate}` : ''}. This report counts the work done in ${v.monthLabel || 'the month'}; Reports can also count by the date on the check.`]
+          : []),
+        `${v.openItems ?? 0} ${plural(v.openItems ?? 0, 'check is', 'checks are')} still open and ${plural(v.openItems ?? 0, 'carries', 'carry')} into next month.`,
+        'Reports shows every check, what is still open, and what to do next. Export it as CSV for the client file.',
       ],
       cta: { label: 'Open the report', url: appUrl('/reports') },
     }),
