@@ -109,41 +109,35 @@ async function qboQuery(accessToken: string, realmId: string, query: string, use
  */
 
 async function qboQueryAll(accessToken: string, realmId: string, baseQuery: string, entityKey: string, useSandbox = false): Promise<any[]> {
-
-  const PAGE_SIZE = 1000;
-
+  // From 15 Dec 2026 Intuit ends any Accounting API request after 45 s with a
+  // 503/504. A page that times out is fetched again at half the size (down to
+  // 125 rows), so one slow page of a large company does not fail the pull.
+  let size = 1000;
   let startPosition = 1;
-
   const allResults: any[] = [];
 
-
-
   while (true) {
-
-    const pagedQuery = `${baseQuery} STARTPOSITION ${startPosition} MAXRESULTS ${PAGE_SIZE}`;
-
-    const data = await qboQuery(accessToken, realmId, pagedQuery, useSandbox);
-
+    const pagedQuery = `${baseQuery} STARTPOSITION ${startPosition} MAXRESULTS ${size}`;
+    let data: any;
+    try {
+      data = await qboQuery(accessToken, realmId, pagedQuery, useSandbox);
+    } catch (err: any) {
+      const timedOut = /\b(503|504)\b/.test(String(err?.message || '')) || err?.status === 503 || err?.status === 504;
+      if (timedOut && size > 125) {
+        size = Math.max(125, size / 2);
+        console.warn(`  ⏱ ${entityKey} page at ${startPosition} timed out, retrying with ${size}`);
+        continue;
+      }
+      throw err;
+    }
     const results = data?.QueryResponse?.[entityKey] || [];
-
     allResults.push(...results);
-
-
-
-    console.log(`  📄 Page ${Math.ceil(startPosition / PAGE_SIZE)}: ${results.length} ${entityKey} records`);
-
-
-
-    if (results.length < PAGE_SIZE) break; // last page
-
-    startPosition += PAGE_SIZE;
-
+    console.log(`  📄 ${entityKey} from ${startPosition}: ${results.length} records`);
+    if (results.length < size) break; // last page
+    startPosition += size;
   }
 
-
-
   return allResults;
-
 }
 
 
