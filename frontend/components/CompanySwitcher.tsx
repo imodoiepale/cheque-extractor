@@ -49,7 +49,7 @@ function Avatar({ name, size = 'sm' }: { name: string | null | undefined; size?:
   return (
     <span
       aria-hidden
-      className={`${size === 'md' ? 'h-8 w-8 text-[11px]' : 'h-6 w-6 text-[10px]'} shrink-0 ` +
+      className={`${size === 'md' ? 'h-8 w-8 text-xs' : 'h-6 w-6 text-xs'} shrink-0 ` +
         'rounded-full bg-brand text-primary-foreground font-bold ' +
         'flex items-center justify-center tracking-tight'}
     >
@@ -61,7 +61,7 @@ function Avatar({ name, size = 'sm' }: { name: string | null | undefined; size?:
 function StatusLine({ conn }: { conn: QBConnection }) {
   const broken = needsReconnect(conn.status);
   return (
-    <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-soft">
+    <span className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-soft">
       <span
         aria-hidden
         className={`h-1.5 w-1.5 shrink-0 rounded-full ${broken ? 'bg-error' : 'bg-success'}`}
@@ -184,7 +184,7 @@ export default function CompanySwitcher() {
         className={TRIGGER}
       >
         <Avatar name={active?.companyName} />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-ink-strong">
+        <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink-strong">
           {isSwitching ? 'Switching…' : active?.companyName || 'Select company'}
         </span>
         {active && needsReconnect(active.status) && (
@@ -196,7 +196,7 @@ export default function CompanySwitcher() {
             title="QuickBooks sign-in expired. Click to reconnect."
             onClick={(e) => { e.stopPropagation(); startConnect(); }}
             onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); startConnect(); } }}
-            className="shrink-0 cursor-pointer rounded-pill bg-error-bg px-1.5 py-0.5 text-[10px] font-semibold text-error-text hover:bg-error hover:text-white"
+            className="shrink-0 cursor-pointer rounded-pill bg-error-bg px-1.5 py-0.5 text-xs font-semibold text-error-text hover:bg-error hover:text-white"
           >
             {connecting ? 'Opening…' : 'Reconnect'}
           </span>
@@ -222,7 +222,7 @@ export default function CompanySwitcher() {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search clients…"
               aria-label="Search clients"
-              className="min-w-0 flex-1 bg-transparent text-[13px] text-ink-strong placeholder:text-ink-faint outline-none"
+              className="min-w-0 flex-1 bg-transparent text-sm text-ink-strong placeholder:text-ink-faint outline-none"
             />
             {search && (
               <button type="button" onClick={() => setSearch('')} aria-label="Clear search">
@@ -247,7 +247,7 @@ export default function CompanySwitcher() {
                   <Avatar name={conn.companyName} size="md" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-1.5">
-                      <span className="truncate text-[13px] font-medium text-ink-strong">
+                      <span className="truncate text-sm font-medium text-ink-strong">
                         {conn.companyName || 'QuickBooks company'}
                       </span>
                       {conn.isActive && (
@@ -255,11 +255,11 @@ export default function CompanySwitcher() {
                       )}
                     </span>
                     {/* The company name is the title; the realm id is only a small reference. */}
-                    <span className="nums block truncate text-[10px] text-ink-faint">Realm {conn.realmId}</span>
+                    <span className="nums block truncate text-xs text-ink-faint">Realm {conn.realmId}</span>
                     <StatusLine conn={conn} />
                   </span>
                   {conn.pendingCount > 0 && (
-                    <span className="mr-6 shrink-0 rounded-pill bg-warning-bg px-1.5 py-0.5 text-[10px] font-semibold text-warning-text nums">
+                    <span className="mr-6 shrink-0 rounded-pill bg-warning-bg px-1.5 py-0.5 text-xs font-semibold text-warning-text nums">
                       {conn.pendingCount} pending
                     </span>
                   )}
@@ -293,7 +293,7 @@ export default function CompanySwitcher() {
                 startConnect();
               }}
               disabled={connecting}
-              className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-[13px] font-semibold
+              className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-sm font-semibold
                          text-primary-text press hover:bg-brand-wash disabled:opacity-disabled"
             >
               {connecting ? (
@@ -301,7 +301,7 @@ export default function CompanySwitcher() {
               ) : (
                 <span
                   aria-hidden
-                  className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] font-bold text-primary-foreground"
+                  className="flex h-5 w-5 items-center justify-center rounded-full bg-brand text-xs font-bold text-primary-foreground"
                 >
                   +
                 </span>
@@ -317,7 +317,7 @@ export default function CompanySwitcher() {
                   setPendingDisconnect(active);
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-[13px] font-medium
+                className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-sm font-medium
                            text-error-text press hover:bg-error-bg"
               >
                 <Unplug aria-hidden className="h-4 w-4" />

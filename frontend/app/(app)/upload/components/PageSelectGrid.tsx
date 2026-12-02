@@ -65,7 +65,7 @@ export default function PageSelectGrid({
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="nums text-[11px] text-ink-body">
+        <p className="nums text-xs text-ink-body">
           <span className="font-medium text-ink-strong">{selected.size}</span> of {pages.length}{' '}
           page{pages.length === 1 ? '' : 's'} ·{' '}
           <span className="font-medium text-ink-strong">{selectedCheques}</span>{' '}
@@ -80,7 +80,7 @@ export default function PageSelectGrid({
           >
             Select all
           </Button>
-          <span aria-hidden className="text-[10px] text-ink-faint">
+          <span aria-hidden className="text-xs text-ink-faint">
             ·
           </span>
           <Button
@@ -91,7 +91,7 @@ export default function PageSelectGrid({
           >
             Detected only
           </Button>
-          <span aria-hidden className="text-[10px] text-ink-faint">
+          <span aria-hidden className="text-xs text-ink-faint">
             ·
           </span>
           <Button size="sm" variant="link" disabled={disabled} onClick={() => onChange(new Set())}>
@@ -134,12 +134,12 @@ export default function PageSelectGrid({
               >
                 {isSelected && <Check size={6} className="text-ink-invert" />}
               </span>
-              <span className="nums block text-[11px] font-medium text-ink-strong">
+              <span className="nums block text-xs font-medium text-ink-strong">
                 {page.page_number}
               </span>
               <span
                 className={cn(
-                  'nums block text-[9px]',
+                  'nums block text-xs',
                   page.checks_on_page > 0 ? 'text-ink-body' : 'text-ink-faint'
                 )}
               >

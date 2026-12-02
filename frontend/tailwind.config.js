@@ -251,10 +251,11 @@ module.exports = {
         xs: ["0.75rem", { lineHeight: "1.5", letterSpacing: "0" }],
         sm: ["0.875rem", { lineHeight: "1.5", letterSpacing: "0" }],
         base: ["1rem", { lineHeight: "1.5", letterSpacing: "0" }],
-        lg: ["1.125rem", { lineHeight: "1.35", letterSpacing: "-0.01em" }],
+        // 12 / 14 / 17 / 20 / 24 / 29: the 1.2 ratio from the app's 14px base.
+        lg: ["1.0625rem", { lineHeight: "1.4", letterSpacing: "-0.01em" }],
         xl: ["1.25rem", { lineHeight: "1.25", letterSpacing: "-0.015em" }],
         "2xl": ["1.5rem", { lineHeight: "1.2", letterSpacing: "-0.015em" }],
-        "3xl": ["1.875rem", { lineHeight: "1.15", letterSpacing: "-0.015em" }],
+        "3xl": ["1.8125rem", { lineHeight: "1.15", letterSpacing: "-0.015em" }],
         "4xl": ["2.25rem", { lineHeight: "1.1", letterSpacing: "-0.02em" }],
         "5xl": ["3rem", { lineHeight: "1.05", letterSpacing: "-0.022em" }],
         "6xl": ["3.75rem", { lineHeight: "1.02", letterSpacing: "-0.025em" }],

@@ -27,7 +27,7 @@ export default function LogoutButton() {
     <button
       onClick={handleLogout}
       disabled={loading}
-      className="w-full flex items-center gap-2.5 px-2.5 py-[7px] text-[13px] font-medium rounded-input press text-error hover:text-error/80 hover:bg-error/15 disabled:opacity-disabled"
+      className="w-full flex items-center gap-2.5 px-2.5 py-[7px] text-sm font-medium rounded-input press text-error hover:text-error/80 hover:bg-error/15 disabled:opacity-disabled"
     >
       <LogOut className="w-4 h-4" />
       <span>{loading ? 'Logging out...' : 'Logout'}</span>

@@ -148,7 +148,7 @@ export function Dialog({
             a flex child's default min-height is its content, which would push
             the panel past max-h and reintroduce the overflow. */}
         {children ? (
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-[15px] leading-[1.45] text-ink-body">{children}</div>
+          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 text-sm text-ink-body">{children}</div>
         ) : null}
         {footer ? <OverlayFooter>{footer}</OverlayFooter> : null}
       </div>
@@ -190,7 +190,7 @@ export function Sheet({
         ) : null}
         <OverlayHeader title={title} description={description} hideClose={hideClose} onClose={onClose} divided={!!children} />
         {children ? (
-          <div className="scroll-region min-h-0 flex-1 px-6 py-5 text-[15px] leading-[1.45] text-ink-body max-h-[70vh]">{children}</div>
+          <div className="scroll-region min-h-0 flex-1 px-6 py-5 text-sm text-ink-body max-h-[70vh]">{children}</div>
         ) : null}
         {footer ? <OverlayFooter>{footer}</OverlayFooter> : null}
       </div>
@@ -218,9 +218,9 @@ function OverlayHeader({
     <div className={cn('flex shrink-0 items-start justify-between gap-4 px-6 pt-5 pb-4', divided && 'border-b border-glass-hairline')}>
       <div className="min-w-0">
         {title ? (
-          <h2 className="font-heading text-[17px] font-semibold leading-[22px] tracking-[-0.012em] text-ink-strong">{title}</h2>
+          <h2 className="font-heading text-lg font-semibold leading-[22px] tracking-[-0.012em] text-ink-strong">{title}</h2>
         ) : null}
-        {description ? <p className="mt-1 text-[13px] leading-[18px] text-ink-soft">{description}</p> : null}
+        {description ? <p className="mt-1 text-sm leading-[18px] text-ink-soft">{description}</p> : null}
       </div>
       {!hideClose && (
         <IconButton aria-label="Close" size="icon-sm" onClick={onClose} className="-mr-2 -mt-1">

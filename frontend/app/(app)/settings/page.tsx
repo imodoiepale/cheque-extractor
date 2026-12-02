@@ -84,7 +84,7 @@ function DiagnosticRow({ ok, label, neutral }: { ok: boolean; label: string; neu
 /** Raw QB payloads. Sunken track, mono, its own scrollbar — never the page's. */
 function CodeBlock({ children, className = '' }: { children: React.ReactNode; className?: string }) {
     return (
-        <pre className={`scroll-region mt-1 rounded-input bg-surface-sunken p-1.5 font-mono text-[10px] text-ink-body ${className}`}>
+        <pre className={`scroll-region mt-1 rounded-input bg-surface-sunken p-1.5 font-mono text-xs text-ink-body ${className}`}>
             {children}
         </pre>
     )

@@ -83,7 +83,7 @@ export default function BatchSegregation({ files }: { files: BatchFile[] }) {
                 <span className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                   {t(KIND_LABEL[kind])}
                 </span>
-                <span className={cn('rounded-pill px-1.5 py-0.5 text-[11px] font-semibold nums', tone.chip)}>
+                <span className={cn('rounded-pill px-1.5 py-0.5 text-xs font-semibold nums', tone.chip)}>
                   {items.length}
                 </span>
               </div>

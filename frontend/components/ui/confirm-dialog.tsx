@@ -68,11 +68,11 @@ export function ConfirmDialog({
         <span className={cn('mb-3 flex h-12 w-12 items-center justify-center rounded-full', ring)} aria-hidden>
           <Icon className="h-6 w-6" />
         </span>
-        <h2 className="font-heading text-[17px] font-semibold leading-[22px] tracking-[-0.012em] text-ink-strong">{title}</h2>
-        {description ? <p className="mt-1.5 text-[13px] leading-[18px] text-ink-soft">{description}</p> : null}
+        <h2 className="font-heading text-lg font-semibold leading-[22px] tracking-[-0.012em] text-ink-strong">{title}</h2>
+        {description ? <p className="mt-1.5 text-sm leading-[18px] text-ink-soft">{description}</p> : null}
       </div>
       {details?.length ? (
-        <dl className="glass-panel mt-4 divide-y divide-glass-hairline overflow-hidden rounded-tile text-[13px]">
+        <dl className="glass-panel mt-4 divide-y divide-glass-hairline overflow-hidden rounded-tile text-sm">
           {details.map(([label, value], i) => (
             <div key={i} className="flex items-baseline justify-between gap-4 px-3.5 py-2">
               <dt className="text-ink-soft">{label}</dt>

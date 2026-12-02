@@ -340,7 +340,7 @@ export default function DashboardPage() {
   const colCount = selectedDocFilter ? 9 : 10;
 
   return (
-    <div className="mx-auto max-w-7xl space-y-5 p-5" data-tone="brand">
+    <div className="mx-auto max-w-7xl space-y-6 p-4 sm:p-6" data-tone="brand">
       {/* ── Header ──────────────────────────────────── */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -470,7 +470,7 @@ export default function DashboardPage() {
                 <h2 className="truncate font-heading text-sm font-semibold text-ink-strong">
                   {selectedDocName ? `${selectedDocName}` : t('All Recent Cheques')}
                 </h2>
-                <p className="nums text-[11px] text-ink-faint">
+                <p className="nums text-xs text-ink-faint">
                   {filteredChecks.length} {t(filteredChecks.length !== 1 ? 'cheques' : 'cheque')}
                   {selectedDocFilter && (() => {
                     const job = jobs.find(j => j.job_id === selectedDocFilter);

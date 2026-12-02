@@ -140,7 +140,7 @@ export function QBCompanySwitcher({ className = '', compact = false }: QBCompany
               >
                 <span
                   className={cn(
-                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-bold',
+                    'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold',
                     conn.isActive ? 'bg-brand text-white' : 'bg-neutral-bg text-ink-faint'
                   )}
                   aria-hidden
@@ -151,9 +151,9 @@ export function QBCompanySwitcher({ className = '', compact = false }: QBCompany
                   <span className="block truncate text-xs font-semibold">
                     {conn.companyName || 'QuickBooks company'}
                   </span>
-                  <span className="nums block truncate text-[10px] font-normal text-ink-faint">Realm {conn.realmId}</span>
+                  <span className="nums block truncate text-xs font-normal text-ink-faint">Realm {conn.realmId}</span>
                   {conn.pendingCount > 0 && (
-                    <span className="nums block text-[10px] font-medium text-warning-text">
+                    <span className="nums block text-xs font-medium text-warning-text">
                       {conn.pendingCount} pending
                     </span>
                   )}

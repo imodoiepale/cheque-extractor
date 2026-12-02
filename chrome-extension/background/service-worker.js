@@ -602,18 +602,33 @@ async function qbApiRequest(endpoint, method = 'GET', body = null, _attempt = 0)
  */
 // mapPage slims each page as it arrives: a big company's year of full QB
 // objects (BillPayment with every line) crashed the extension (Michael, 19 Nov).
+// From 15 Dec 2026 Intuit ends any Accounting API request after 45 s with a
+// 503/504. A page that times out is fetched again at half the size (down to
+// 125 rows), so one slow page of a large company does not fail the whole sync.
+const QB_PAGE_MAX = 1000;
+const QB_PAGE_MIN = 125;
 async function qboQueryAll(baseQuery, entityKey, mapPage = rows => rows) {
-  const PAGE_SIZE = 1000;
   const all = [];
   let startPosition = 1;
+  let size = QB_PAGE_MAX;
   try {
     while (true) {
-      const paged = `${baseQuery} STARTPOSITION ${startPosition} MAXRESULTS ${PAGE_SIZE}`;
-      const data = await qbApiRequest(`query?query=${encodeURIComponent(paged)}&minorversion=73`);
+      const paged = `${baseQuery} STARTPOSITION ${startPosition} MAXRESULTS ${size}`;
+      let data;
+      try {
+        data = await qbApiRequest(`query?query=${encodeURIComponent(paged)}&minorversion=73`);
+      } catch (e) {
+        if ((e?.qbStatus === 503 || e?.qbStatus === 504) && size > QB_PAGE_MIN) {
+          size = Math.max(QB_PAGE_MIN, size / 2);
+          log('qboQueryAll: page timed out, retrying smaller', { entityKey, startPosition, size });
+          continue;
+        }
+        throw e;
+      }
       const rows = data?.QueryResponse?.[entityKey] || [];
       for (const row of mapPage(rows)) all.push(row);
-      if (rows.length < PAGE_SIZE) break;
-      startPosition += PAGE_SIZE;
+      if (rows.length < size) break;
+      startPosition += size;
     }
     return { ok: true, status: 200, detail: null, txns: all };
   } catch (e) {

@@ -555,7 +555,7 @@ export default function BillingPage() {
               <p className="mt-1 text-sm font-semibold capitalize text-ink-strong">
                 {sub.subscription.paymentStatus || 'no invoice yet'}
               </p>
-              <p className="mt-0.5 text-[11px] capitalize text-ink-faint">
+              <p className="mt-0.5 text-xs capitalize text-ink-faint">
                 {sub.subscription.status || 'unknown'}
               </p>
             </GlassPanel>
@@ -564,7 +564,7 @@ export default function BillingPage() {
               <p className="nums mt-1 text-sm font-semibold text-ink-strong">
                 {day(sub.subscription.paidThrough)}
               </p>
-              <p className="mt-0.5 text-[11px] text-ink-faint">
+              <p className="mt-0.5 text-xs text-ink-faint">
                 {sub.subscription.cancelAtPeriodEnd ? 'then it ends' : 'then it renews'}
               </p>
             </GlassPanel>
@@ -575,7 +575,7 @@ export default function BillingPage() {
                   ? `${sub.paymentMethod.brand || 'card'} ····${sub.paymentMethod.last4}`
                   : 'none on file'}
               </p>
-              <p className="nums mt-0.5 text-[11px] text-ink-faint">
+              <p className="nums mt-0.5 text-xs text-ink-faint">
                 {sub.paymentMethod?.expMonth
                   ? `expires ${String(sub.paymentMethod.expMonth).padStart(2, '0')}/${sub.paymentMethod.expYear}`
                   : 'held by Stripe'}
@@ -588,7 +588,7 @@ export default function BillingPage() {
                   ? money(sub.subscription.overage.estimateUsd)
                   : '-'}
               </p>
-              <p className="nums mt-0.5 text-[11px] text-ink-faint">
+              <p className="nums mt-0.5 text-xs text-ink-faint">
                 {whole(sub.subscription.overage.units)} over ·{' '}
                 {sub.subscription.overage.rate != null ? money(sub.subscription.overage.rate) : '-'} each
               </p>
@@ -690,7 +690,7 @@ export default function BillingPage() {
                   </div>
                 )}
               </dl>
-              <p className="mt-2 text-[11px] text-ink-faint">{preview.allowanceNote}</p>
+              <p className="mt-2 text-xs text-ink-faint">{preview.allowanceNote}</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Button size="sm" loading={busy === 'confirm-plan'} onClick={confirmPlanChange}>
                   Confirm and charge {minor(preview.dueNowMinor)}
@@ -733,7 +733,7 @@ export default function BillingPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-ink-strong">{inv.number || inv.id}</div>
-                  <div className="nums mt-0.5 text-[11px] text-ink-faint">
+                  <div className="nums mt-0.5 text-xs text-ink-faint">
                     {day(inv.periodStart)} – {day(inv.periodEnd)} · {inv.statusLabel}
                   </div>
                 </div>
@@ -751,7 +751,7 @@ export default function BillingPage() {
                   <div className="nums-money text-sm font-semibold text-ink-strong">
                     {minor(inv.totalMinor)}
                   </div>
-                  <div className="nums mt-0.5 text-[10px] text-ink-faint">
+                  <div className="nums mt-0.5 text-xs text-ink-faint">
                     {inv.settledAt ? `settled ${day(inv.settledAt)}` : inv.currency.toUpperCase()}
                   </div>
                 </div>
@@ -787,7 +787,7 @@ export default function BillingPage() {
                 <p className="mt-1 text-sm font-semibold capitalize text-ink-strong">
                   {trial?.plan || 'Trial'}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-faint capitalize">
+                <p className="mt-0.5 text-xs text-ink-faint capitalize">
                   {trialUsedElsewhere ? 'Trial already used' : trial?.subscriptionStatus || 'no subscription'}
                 </p>
               </GlassPanel>
@@ -796,7 +796,7 @@ export default function BillingPage() {
                 <p className="nums mt-1 text-sm font-semibold text-ink-strong">
                   {trialUsedElsewhere ? '-' : trial?.daysRemaining ?? '-'}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-faint">
+                <p className="mt-0.5 text-xs text-ink-faint">
                   {trialUsedElsewhere
                     ? 'no trial on this company'
                     : trial?.trialEndsAt && trial.daysRemaining != null
@@ -810,14 +810,14 @@ export default function BillingPage() {
                   {whole(trial?.checksUsedThisPeriod ?? 0)}
                   {allowance ? <span className="text-ink-faint"> / {whole(allowance)}</span> : null}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-faint">this period</p>
+                <p className="mt-0.5 text-xs text-ink-faint">this period</p>
               </GlassPanel>
               <GlassPanel tone="plain" radius="tile" padding="sm">
                 <p className="text-eyebrow text-ink-faint">Remaining</p>
                 <p className="nums mt-1 text-sm font-semibold text-ink-strong">
                   {trialUsedElsewhere ? '-' : trial?.checksRemaining == null ? 'Unlimited' : whole(trial.checksRemaining)}
                 </p>
-                <p className="mt-0.5 text-[11px] text-ink-faint">
+                <p className="mt-0.5 text-xs text-ink-faint">
                   {trialUsedElsewhere
                     ? 'choose a plan'
                     : trial?.billingPeriodEnd
@@ -943,7 +943,7 @@ export default function BillingPage() {
                 <div className="nums mt-1 font-heading text-xl font-semibold text-ink-strong">
                   {money(usage.total_cost_usd)}
                 </div>
-                <div className="nums text-[11px] text-ink-faint">
+                <div className="nums text-xs text-ink-faint">
                   {whole(usage.calls)} calls · {whole(usage.total_tokens)} tokens
                 </div>
               </GlassPanel>
@@ -953,7 +953,7 @@ export default function BillingPage() {
               <div className="nums mt-1 font-heading text-xl font-semibold text-ink-strong">
                 {money(apiUsage.total_cost_usd)}
               </div>
-              <div className="nums text-[11px] text-ink-faint">
+              <div className="nums text-xs text-ink-faint">
                 {whole(apiUsage.total_tokens)} tokens
               </div>
             </GlassPanel>
@@ -989,14 +989,14 @@ export default function BillingPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm font-medium text-ink-strong">{m.periodLabel}</div>
-                  <div className="nums mt-0.5 text-[11px] text-ink-faint">
+                  <div className="nums mt-0.5 text-xs text-ink-faint">
                     {whole(m.docs)} doc{m.docs !== 1 ? 's' : ''} · {whole(m.pages)} pages ·{' '}
                     {whole(m.extracted)} extractions
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="nums-money text-sm font-semibold text-ink-strong">{money(m.cost)}</div>
-                  <div className="mt-0.5 text-[10px] text-ink-faint">
+                  <div className="mt-0.5 text-xs text-ink-faint">
                     {m.isCurrent ? 'Current period' : 'Closed period'}
                   </div>
                 </div>

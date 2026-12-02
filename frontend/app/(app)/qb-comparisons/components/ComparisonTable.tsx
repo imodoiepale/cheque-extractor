@@ -35,7 +35,7 @@ import { useSpelling } from '@/hooks/useSpelling';
    date stacked as "Feb / 1, / 2026" and a clipped "Missing In Chec" pill were
    the table squeezing columns to fit; it now grows and TableScroll scrolls. */
 const DENSE_GRID = [
-  'min-w-max text-[12px]',
+  'min-w-max text-xs',
   '[&_tbody_tr]:h-[30px]',
   '[&_td]:whitespace-nowrap [&_td]:px-2.5 [&_td]:py-1',
   '[&_th]:whitespace-nowrap [&_th]:px-2.5 [&_th]:py-2',

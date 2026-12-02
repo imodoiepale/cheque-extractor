@@ -302,14 +302,13 @@
     background-color: var(--mesh-base);
   }
 
-  /* One layout at every desktop width: rem tracks the viewport between 1280px
-     (13.5px, a typical laptop at 125% scaling) and 1920px (16px), so a laptop
-     shows the same composition as a large monitor instead of the same pixel
-     sizes in less room. Everything sized in rem (type, spacing, max-widths)
-     scales with it; phones and tablets keep 16px.
-     ponytail: px-sized arbitrary values do not scale; convert one if it stands out. */
+  /* Marketing pages only: rem tracks the viewport between 1280px (13.5px) and
+     1920px (16px). The signed-in app (anything holding the glass skin) keeps a
+     fixed 16px root so its 14px body, 28/32/36px controls and 4px grid are the
+     same size on a laptop as on a large monitor (Astryx conventions); scaling
+     it took body text to ~12px and captions to ~10.5px at 1440px. */
   @media (min-width: 1024px) {
-    html { font-size: clamp(13.5px, calc(8.5px + 0.390625vw), 16px); }
+    html:not(:has([data-skin='glass'])) { font-size: clamp(13.5px, calc(8.5px + 0.390625vw), 16px); }
   }
 
   body {
@@ -883,13 +882,14 @@
   --shadow-danger-glow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 1px 2px rgba(127, 29, 29, 0.3), 0 6px 16px -6px rgba(220, 38, 38, 0.45);
   --shadow-inner-track: inset 0 1px 2px rgba(30, 27, 75, 0.08), inset 0 0 0 1px rgba(30, 27, 75, 0.05);
 
-  /* Radius ladder: control 10, tile 14, card 16, sheet 22, pill = capsule. */
-  --radius-input: 10px;
-  --radius-btn: 10px;
+  /* Radius by role (Astryx): small 4 (`rounded`), control 8, container 12,
+     pill = capsule. Tiles, cards and dialogs are all containers. */
+  --radius-input: 8px;
+  --radius-btn: 8px;
   --radius-pill: 9999px;
-  --radius-tile: 14px;
-  --radius-card: 16px;
-  --radius-modal: 22px;
+  --radius-tile: 12px;
+  --radius-card: 12px;
+  --radius-modal: 12px;
 
   /* Control heights (min-h-btn / min-h-tap / min-h-input). 36 / 32 / 36 on a
      mouse; touch keeps the 44px target below. */
@@ -917,6 +917,9 @@
   --dur-quick: 180ms;
   --dur-settle: 220ms;
 
+  /* Body: 14px at leading 1.5 (Astryx base). Headings step by 1.2. */
+  font-size: 0.875rem;
+  line-height: 1.5;
   font-feature-settings: 'cv11' 1, 'ss01' 1;
 }
 
@@ -947,14 +950,21 @@
 }
 [data-skin='glass'] .glass-selected { border-color: hsl(var(--brand) / 0.7); }
 
+/* No nested cards (Astryx): a group inside a card is a tinted region, not a
+   second bordered, shadowed card. Buttons also carry .glass-card, so skip them. */
+[data-skin='glass'] .glass-card :is(.glass-panel, .glass-card:not(.btn)):not(.glass-selected) {
+  border-color: transparent;
+  box-shadow: none;
+}
+
 /* ---- Type scale (SF-style). One step per role; tracking tightens as size grows. ---- */
-[data-skin='glass'] h1 { font-size: 1.75rem; line-height: 2.125rem; font-weight: 650; letter-spacing: -0.022em; }
+[data-skin='glass'] h1 { font-size: 1.5rem; line-height: 1.25; font-weight: 600; letter-spacing: -0.02em; }
 [data-skin='glass'] h2 { letter-spacing: -0.018em; }
 [data-skin='glass'] h3 { letter-spacing: -0.012em; }
 [data-skin='glass'] .kpi-value {
-  font-weight: 650;
-  font-size: 1.75rem;
-  line-height: 1.1;
+  font-weight: 600;
+  font-size: 1.5rem;
+  line-height: 1.2;
   letter-spacing: -0.022em;
   font-variant-numeric: tabular-nums;
 }
@@ -967,7 +977,7 @@
 }
 
 /* ---- Buttons: capsule-soft rectangles, solid brand with a lit top edge. ---- */
-[data-skin='glass'] .btn { border-radius: var(--radius-btn); letter-spacing: -0.006em; font-weight: 590; }
+[data-skin='glass'] .btn { border-radius: var(--radius-btn); letter-spacing: -0.006em; font-weight: 500; }
 [data-skin='glass'] .btn-primary {
   background-image: linear-gradient(180deg, hsl(var(--brand)) 0%, hsl(var(--brand-dark)) 100%);
   border-color: hsl(var(--brand-deep) / 0.6);

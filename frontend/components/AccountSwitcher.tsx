@@ -194,11 +194,11 @@ export default function AccountSwitcher() {
         className={TRIGGER}
       >
         <TriggerIcon aria-hidden className="h-4 w-4 shrink-0 text-brand" />
-        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink-strong">
+        <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink-strong">
           {selected ? accountLabel(selected) : 'All accounts'}
         </span>
         {selected && (
-          <span className="hidden shrink-0 rounded-pill bg-success-bg px-1.5 py-0.5 text-[11px] font-semibold text-success-text nums-money sm:block">
+          <span className="hidden shrink-0 rounded-pill bg-success-bg px-1.5 py-0.5 text-xs font-semibold text-success-text nums-money sm:block">
             {formatBalance(selected.currentBalance)}
           </span>
         )}
@@ -218,7 +218,7 @@ export default function AccountSwitcher() {
               onClick={() => select('')}
               className={`${ROW} ${!activeId ? 'bg-brand-wash' : ''}`}
             >
-              <span className="min-w-0 flex-1 text-[13px] font-medium text-ink-strong">
+              <span className="min-w-0 flex-1 text-sm font-medium text-ink-strong">
                 All accounts
               </span>
               {!activeId && <Check aria-hidden className="h-3.5 w-3.5 shrink-0 text-brand" />}
@@ -226,7 +226,7 @@ export default function AccountSwitcher() {
 
             {grouped.map(({ key, label, Icon, rows }) => (
               <div key={key}>
-                <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
+                <p className="flex items-center gap-1.5 px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wide text-ink-faint">
                   <Icon aria-hidden className="h-3 w-3" />
                   {label}
                 </p>
@@ -241,11 +241,11 @@ export default function AccountSwitcher() {
                   >
                     <span className="min-w-0 flex-1">
                       <span className="flex items-center gap-1.5">
-                        <span className="truncate text-[13px] font-medium text-ink-strong">
+                        <span className="truncate text-sm font-medium text-ink-strong">
                           {acct.name}
                         </span>
                         {acct.lastFour && (
-                          <span className="shrink-0 text-[11px] text-ink-soft nums">
+                          <span className="shrink-0 text-xs text-ink-soft nums">
                             ···{acct.lastFour}
                           </span>
                         )}
@@ -254,13 +254,13 @@ export default function AccountSwitcher() {
                         )}
                       </span>
                       {acct.accountSubType && (
-                        <span className="mt-0.5 block truncate text-[11px] text-ink-soft">
+                        <span className="mt-0.5 block truncate text-xs text-ink-soft">
                           {acct.accountSubType}
                         </span>
                       )}
                     </span>
                     <span
-                      className={`shrink-0 text-[13px] font-semibold nums-money ${
+                      className={`shrink-0 text-sm font-semibold nums-money ${
                         (acct.currentBalance ?? 0) < 0 ? 'text-error-text' : 'text-ink-body'
                       }`}
                     >
@@ -283,7 +283,7 @@ export default function AccountSwitcher() {
               type="button"
               onClick={() => load()}
               disabled={loading}
-              className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-[13px] text-ink-body
+              className="flex w-full items-center gap-2 rounded-input px-3 py-2 text-sm text-ink-body
                          press hover:bg-brand-wash disabled:opacity-disabled"
             >
               {loading ? (
@@ -293,7 +293,7 @@ export default function AccountSwitcher() {
               )}
               Refresh account balances
               {syncedAt && !loading && (
-                <span className="ml-auto text-[10px] text-ink-faint nums">
+                <span className="ml-auto text-xs text-ink-faint nums">
                   {new Date(syncedAt).toLocaleDateString()}
                 </span>
               )}

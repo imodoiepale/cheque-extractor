@@ -115,20 +115,20 @@ export default function DocumentSidebar({
                   : 'hover:bg-ink-strong/[0.04]'
               )}
             >
-              <span className="nums w-4 text-[10px] font-semibold text-ink-faint">{idx + 1}</span>
+              <span className="nums w-4 text-xs font-semibold text-ink-faint">{idx + 1}</span>
               <FileText size={12} className="shrink-0 text-ink-faint" />
               <div className="min-w-0 flex-1">
                 <div className="truncate text-xs font-medium text-ink-strong">
                   {job.pdf_name}
                 </div>
-                <div className="mt-0.5 flex items-center gap-2 text-[10px] text-ink-faint">
+                <div className="mt-0.5 flex items-center gap-2 text-xs text-ink-faint">
                   <span className="nums">{job.total_pages}pg</span>
                   <span className="nums">{job.total_checks}chk</span>
                   {job.doc_kind ? (
                     <Badge
                       tone={job.doc_kind === 'no-cheques' ? 'warning' : 'outline'}
                       size="sm"
-                      className="px-1.5 py-0 text-[9px]"
+                      className="px-1.5 py-0 text-xs"
                     >
                       {t(summarizeKinds(job.page_kinds, job.total_checks) ?? KIND_LABEL[job.doc_kind])}
                     </Badge>
@@ -167,7 +167,7 @@ export default function DocumentSidebar({
                   className="h-3 w-3 rounded border-glass-hairline"
                 />
                 <span className="flex-1 text-xs text-ink-body">{label}</span>
-                <span className="nums text-[10px] font-medium text-ink-faint">{count}</span>
+                <span className="nums text-xs font-medium text-ink-faint">{count}</span>
               </label>
             );
           })}

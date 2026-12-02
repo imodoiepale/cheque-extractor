@@ -15,7 +15,7 @@ import { Skeleton } from './skeleton';
  */
 export const kpiTileVariants = cva(
   [
-    'relative flex min-w-0 flex-col gap-1.5 rounded-tile p-4',
+    'relative flex min-w-0 flex-col gap-1 rounded-tile p-4',
     'glass-card',
     'transition-[box-shadow,transform] duration-settle ease-settle',
   ].join(' '),

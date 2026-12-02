@@ -234,8 +234,8 @@ export default function SearchQBModal({ check, onSelect, onClose }: SearchQBModa
                 <div className="nums text-xs text-ink-body">
                   {fmtDate(txn.txn_date)} · {txn.payee || 'No payee'}
                 </div>
-                {txn.account && <div className="mt-0.5 text-[11px] text-ink-faint">{txn.account}</div>}
-                {txn.memo && <div className="text-[11px] italic text-ink-faint">&quot;{txn.memo}&quot;</div>}
+                {txn.account && <div className="mt-0.5 text-xs text-ink-faint">{txn.account}</div>}
+                {txn.memo && <div className="text-xs italic text-ink-faint">&quot;{txn.memo}&quot;</div>}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-2">
                 <Badge tone={scoreTone(score)} size="md" className="nums font-bold">{score}%</Badge>

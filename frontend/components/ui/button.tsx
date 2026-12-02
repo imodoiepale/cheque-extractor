@@ -60,12 +60,12 @@ export const buttonVariants = cva(
       size: {
         /** Spec default: min-height 3rem. */
         md: 'min-h-btn px-5 text-sm',
-        lg: 'min-h-[3.25rem] px-7 text-base',
+        lg: 'min-h-btn px-6 text-sm',
         /** Dense chrome. Still clears the 44px tap target. */
-        sm: 'min-h-tap px-4 text-sm',
+        sm: 'min-h-tap px-3 text-sm',
         /** 42px circle, scale(0.95) on press. */
-        icon: 'h-[42px] w-[42px] p-0 enabled:active:scale-press-sm',
-        'icon-sm': 'h-9 w-9 p-0 enabled:active:scale-press-sm',
+        icon: 'h-9 w-9 p-0 enabled:active:scale-press-sm',
+        'icon-sm': 'h-8 w-8 p-0 enabled:active:scale-press-sm',
       },
       block: {
         true: 'w-full',

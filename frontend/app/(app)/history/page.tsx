@@ -217,7 +217,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-5 p-4 sm:p-5" data-tone="calm">
+    <div className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6" data-tone="calm">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-heading text-2xl font-semibold text-ink-strong">History</h1>

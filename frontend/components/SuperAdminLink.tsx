@@ -26,7 +26,7 @@ export default function SuperAdminLink() {
   return (
     <Link
       href="/admin"
-      className="flex items-center gap-2.5 px-2.5 py-[7px] text-[13px] font-medium rounded-input press text-warning hover:text-warning-foreground hover:bg-warning/20"
+      className="flex items-center gap-2.5 px-2.5 py-[7px] text-sm font-medium rounded-input press text-warning hover:text-warning-foreground hover:bg-warning/20"
     >
       <Crown className="w-4 h-4" />
       <span>Super Admin</span>
