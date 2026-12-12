@@ -81,7 +81,7 @@ function toISODate(s) {
   return `${dt.getFullYear()}-${MM}-${DD}`;
 }
 // ── Date format (loaded from chrome.storage.local) ──
-let _dateFormat = 'dd/mm/yyyy'; // default: dd/mm/yyyy
+let _dateFormat = 'mm/dd/yyyy'; // default: US, matching QuickBooks Online
 
 const MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -352,6 +352,9 @@ function resetClientState() {
   _qbSearch = '';
   _qbDateFrom = null;
   _qbDateTo = null;
+  _matchDateFrom = _matchDateTo = null;
+  // The boxes must clear with the filter, or they show a range that is not applied.
+  ['#qb-date-from', '#qb-date-to', '#match-date-from', '#match-date-to'].forEach(s => { const el = $(s); if (el) el.value = ''; });
   _qbSourceFilter = '';
   // Reset single-flight guards (shouldn't be resolved but be safe)
   _inflightChecksMatch = _inflightQB = _inflightDocs = _inflightChecks = null;
@@ -2160,11 +2163,12 @@ function renderQBList(txns, status = 'ok') {
   }
   // Apply date filter
   if (_qbDateFrom || _qbDateTo) {
-    const from = _qbDateFrom ? new Date(_qbDateFrom) : null;
-    const to   = _qbDateTo   ? new Date(_qbDateTo)   : null;
+    const from = _qbDateFrom ? parseCheckDate(_qbDateFrom) : null;
+    const to   = _qbDateTo   ? parseCheckDate(_qbDateTo)   : null;
     filtered = filtered.filter(t => {
       if (!t.txn_date) return false;
-      const dt = new Date(t.txn_date);
+      const dt = parseCheckDate(t.txn_date);
+      if (!dt) return false;
       if (from && dt < from) return false;
       if (to   && dt > to)   return false;
       return true;

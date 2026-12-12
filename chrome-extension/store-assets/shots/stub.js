@@ -74,7 +74,7 @@
       connect: () => port,
       openOptionsPage() {},
       getURL: (p) => p,
-      getManifest: () => ({ version: '1.2.32' }),
+      getManifest: () => ({ version: '1.2.33' }),
     },
     storage: { local: area, sync: area, onChanged: { addListener() {} } },
     tabs: { create() {}, query: () => Promise.resolve([]) },

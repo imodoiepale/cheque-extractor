@@ -50,21 +50,28 @@ export default async function handler(
       return res.status(404).json({ error: 'Connection not found' });
     }
 
-    // Activate the target first, then deactivate the rest: a failure part-way
-    // never leaves the tenant with no active company.
-    const { error: activateError } = await supabase
-      .from('qb_connections')
-      .update({ is_active: true })
-      .eq('tenant_id', tenantId)
-      .eq('realm_id', realmId);
-    if (activateError) return res.status(500).json({ error: 'Failed to switch company' });
-
+    // idx_qb_connections_one_active allows one active row per tenant, so the
+    // others go off first (turning the target on first broke every switch).
+    // If turning the target on then fails, put the old one back.
+    const { data: prev } = await supabase
+      .from('qb_connections').select('realm_id').eq('tenant_id', tenantId).eq('is_active', true);
     const { error: deactivateError } = await supabase
       .from('qb_connections')
       .update({ is_active: false })
       .eq('tenant_id', tenantId)
       .neq('realm_id', realmId);
     if (deactivateError) return res.status(500).json({ error: 'Failed to switch company' });
+
+    const { error: activateError } = await supabase
+      .from('qb_connections')
+      .update({ is_active: true })
+      .eq('tenant_id', tenantId)
+      .eq('realm_id', realmId);
+    if (activateError) {
+      const back = prev?.[0]?.realm_id;
+      if (back) await supabase.from('qb_connections').update({ is_active: true }).eq('tenant_id', tenantId).eq('realm_id', back);
+      return res.status(500).json({ error: 'Failed to switch company' });
+    }
 
     return res.status(200).json({
       success: true,
