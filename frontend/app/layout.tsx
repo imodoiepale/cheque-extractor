@@ -45,7 +45,11 @@ export const metadata: Metadata = {
   },
   verification: {
     ...(GOOGLE_VERIFICATION ? { google: GOOGLE_VERIFICATION } : {}),
-    ...(BING_VERIFICATION ? { other: { 'msvalidate.01': BING_VERIFICATION } } : {}),
+    other: {
+      // ChatGPT business profile claim (requested 12/2026). Public by design.
+      'business-profile-verification': 'H0Kv7eOAhJeK8Jn8z5I2oWy5BTLldOAscDM5XGwWM-o',
+      ...(BING_VERIFICATION ? { 'msvalidate.01': BING_VERIFICATION } : {}),
+    },
   },
   openGraph: {
     title: 'Kyriq | Check Reconciliation for QuickBooks Online',
@@ -55,7 +59,7 @@ export const metadata: Metadata = {
     // optimiser, so whatever is named here is downloaded at full size. The 4K
     // source is 5.79MB, over X's 5MB cap and far past the few hundred KB
     // WhatsApp will wait for — the preview silently does not render. This is
-    // 86KB. Regenerate with scripts/build-og-card.py if the art changes.
+    // 86KB. Now a real extension screenshot: chrome-extension/store-assets/shots/build.py writes it.
     images: [{ url: '/landing/og-card-1200x630.jpg', width: 1200, height: 630 }],
     type: 'website',
     siteName: 'Kyriq',

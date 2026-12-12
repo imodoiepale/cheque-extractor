@@ -1546,14 +1546,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
           const tid = await getTenantId(s.user.id);
           log('SWITCH_COMPANY', { realmId: msg.realmId, tenantId: tid });
           try {
-            // Activate the target first, then deactivate the rest: a failure
-            // part-way never leaves the tenant with no active company.
-            await supabaseRequest(`qb_connections?tenant_id=eq.${tid}&realm_id=eq.${msg.realmId}`, {
-              method: 'PATCH', body: JSON.stringify({ is_active: true }),
-            });
+            // idx_qb_connections_one_active allows one active row per tenant, so
+            // the others go off first (turning the target on first broke every
+            // switch). If turning the target on then fails, put the old one back.
+            const prev = await supabaseRequest(`qb_connections?tenant_id=eq.${tid}&is_active=eq.true&select=realm_id`).catch(() => []);
             await supabaseRequest(`qb_connections?tenant_id=eq.${tid}&realm_id=neq.${msg.realmId}`, {
               method: 'PATCH', body: JSON.stringify({ is_active: false }),
             });
+            try {
+              await supabaseRequest(`qb_connections?tenant_id=eq.${tid}&realm_id=eq.${msg.realmId}`, {
+                method: 'PATCH', body: JSON.stringify({ is_active: true }),
+              });
+            } catch (e) {
+              const back = prev?.[0]?.realm_id;
+              if (back) await supabaseRequest(`qb_connections?tenant_id=eq.${tid}&realm_id=eq.${back}`, {
+                method: 'PATCH', body: JSON.stringify({ is_active: true }),
+              }).catch(() => {});
+              throw e;
+            }
             // Read back the active connection to confirm and return details
             const activeConns = await supabaseRequest(
               `qb_connections?tenant_id=eq.${tid}&realm_id=eq.${msg.realmId}&select=id,realm_id,company_name,is_active`
