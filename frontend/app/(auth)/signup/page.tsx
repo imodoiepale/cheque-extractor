@@ -303,7 +303,7 @@ export default function SignupPage() {
 
       <div className="mt-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-ink-faint">
         <span className="flex items-center gap-1">
-          <Shield size={11} aria-hidden /> SOC 2 Compliant
+          <Shield size={11} aria-hidden /> Your data is sent over HTTPS
         </span>
         <span aria-hidden>&middot;</span>
         <span>256-bit encryption</span>
