@@ -132,3 +132,13 @@ new changes/
 
 # Supabase CLI scratch (created by `supabase link`)
 supabase/.temp/
+
+# Kept off this public repo (see docs/HANDOVER.md section 6)
+docs/partner-kit/
+docs/testfiles/
+James_Epale_*
+graphify-out/converted/James_Epale_*
+/service-worker.js
+/ext-*-match.png
+/extension-upload-states.png
+.claude/worktrees/

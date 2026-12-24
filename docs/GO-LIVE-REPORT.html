@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kyriq Go-Live Readiness</title>
+<style>
+:root{--bg:#fafaf9;--fg:#1c1917;--muted:#57534e;--card:#fff;--line:#e7e5e4;--red:#b91c1c;--amber:#b45309;--green:#15803d}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c0a09;--fg:#f5f5f4;--muted:#a8a29e;--card:#1c1917;--line:#292524;--red:#f87171;--amber:#fbbf24;--green:#4ade80}}
+:root[data-theme="dark"]{--bg:#0c0a09;--fg:#f5f5f4;--muted:#a8a29e;--card:#1c1917;--line:#292524;--red:#f87171;--amber:#fbbf24;--green:#4ade80}
+body{background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,sans-serif;margin:0;padding:24px 16px}main{max-width:960px;margin:auto}
+h1{margin:0 0 4px}h2{border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:32px}.muted{color:var(--muted)}
+.verdict{background:var(--card);border:2px solid var(--amber);border-radius:8px;padding:16px}
+table{width:100%;border-collapse:collapse;background:var(--card);display:block;overflow-x:auto}td,th{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.r{color:var(--red);font-weight:600}.a{color:var(--amber);font-weight:600}.g{color:var(--green);font-weight:600}code{font-size:13px}
+</style></head><body><main>
+<h1>Kyriq go-live readiness</h1><p class="muted">2026-10-19 · read-only investigation · origin/main at c3f89d3</p>
+
+<div class="verdict"><strong class="a">Verdict: READY WITH CONDITIONS</strong> for the app and backend as they are on main (RunPod off). <strong class="r">Not ready</strong> for the RunPod OCR path or the Chrome Web Store listing.</div>
+
+<h2>Blockers, ranked</h2><ol>
+<li><span class="r">Database migrations unconfirmed.</span> docs/STATUS.md:15,78 says migrations 026–036 were never applied; 037–043 are newer still (043_check_documents_rag.sql is the latest). Main code depends on these tables. Must be checked against prod before launch.</li>
+<li><span class="r">Gemini key pattern in git history.</span> An <code>AIza…</code> string appears in historical diffs (added and later removed, e.g. around 91668cb). Removing it from the tree does not revoke it: rotate the key in Google Cloud.</li>
+<li><span class="a">RunPod branch not merged.</span> 377a85f is only on origin/feat/runpod-ocr-workers. PR #23 is OPEN, its Vercel preview check failed ("Deployment failed"). Fine to launch without it (off by default).</li>
+<li><span class="a">Extension never submitted.</span> docs/chrome-web-store/SUBMISSION.md:7 "Draft, never submitted"; the 1280×800 screenshot must be captured by hand (line 88).</li>
+<li><span class="a">Open PR #21</span> "Fix signup: Database error saving new user" is unmerged; if that bug is live, signup is broken for new users. Verify on prod.</li>
+</ol>
+
+<h2>Per-area status</h2><table><tr><th>Area</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>RunPod OCR</td><td class="a">Not on main</td><td>PR #23 open; image workflow runs 39094341246, 39020169039 succeeded. Env names: USE_RUNPOD_OCR, RUNPOD_API_KEY, RUNPOD_NUMARKDOWN_ENDPOINT_ID, RUNPOD_PADDLEOCR_ENDPOINT_ID, RUNPOD_OCR_ENGINE. Fallback: exception falls through to the HF Space (check_extractor.py:738). Timeout: <code>/runsync</code> with 180 s (runpod_client.py:15–19); PR reports ~30 s/page NuMarkdown, PaddleOCR 25–307 s and 0/12 on Bank of the West. No cost cap in code; rely on RunPod max-workers/idle settings. PR notes Gemini-failure fallback is not automatic.</td></tr>
+<tr><td>Frontend</td><td class="g">Builds</td><td><code>npm run build</code> in cheque-extractor-redesign (c3f89d3) completed; kyriq.com returns 200. Production Vercel deploy state not readable via CLI here.</td></tr>
+<tr><td>Backend</td><td class="g">Up</td><td>GET /api/health → <code>{"status":"ok"}</code> (/health is 404, expected). REQUIRE_AUTH read at api_server.py:540; public paths only health + export-formats (:899); tenant job scoping (:930–936); CORS via _allowed_origins (:941). Whether REQUIRE_AUTH=true on Railway: not verified.</td></tr>
+<tr><td>Supabase</td><td class="r">Unknown</td><td>See blocker 1. RLS enabled on new tables waitlist (040:47) and check_documents (043:43).</td></tr>
+<tr><td>Extension 1.2.0</td><td class="a">Merged, unsubmitted</td><td>PR #25 merged. Permissions: storage, tabs, alarms, sidePanel. Hosts: Supabase project, quickbooks.api.intuit.com, Railway backend, kyriq.com. Client-side Gemini key removed (PR #25 title).</td></tr>
+<tr><td>Security</td><td class="a">Rotate key</td><td>See blocker 2. No sk-/JWT/rpa_ patterns surfaced by the history grep.</td></tr></table>
+
+<h2>Verified vs assumed</h2><p><strong>Verified:</strong> branch/PR states, CI runs, health endpoint, kyriq.com reachable, main builds, env var names in code, RLS lines in 040/043, manifest permissions.</p>
+<p><strong>Assumed / not verified:</strong> which migrations prod has, Railway env values (REQUIRE_AUTH, CORS origins, Gemini keys set), Vercel production deploy status, whether the leaked Gemini key is still live, RunPod endpoint spend limits. Side-session notes folder holds only screenshots (ui-states-shots/); no Baidu or second-deploy notes found there or in PR #23.</p>
+
+<h2>Owner decisions open (extension)</h2><ul><li>Privacy retention wording in the store listing / privacy page.</li><li>Real 1280×800 screenshot from the running extension.</li><li>Bulk approve vs one-row claim behaviour.</li></ul>
+
+<h2>Go-live checklist</h2><table><tr><th>#</th><th>Step</th><th>Owner</th></tr>
+<tr><td>1</td><td>Rotate the Gemini API key that appeared in git history; update Railway GEMINI_API_KEYS</td><td>James</td></tr>
+<tr><td>2</td><td>In Supabase, list applied migrations; apply any of 026–043 missing, in order</td><td>James</td></tr>
+<tr><td>3</td><td>Confirm Railway has REQUIRE_AUTH=true and CORS origins limited to kyriq.com</td><td>James</td></tr>
+<tr><td>4</td><td>Review/merge PR #21 (signup fix); test a fresh signup on prod</td><td>James</td></tr>
+<tr><td>5</td><td>Confirm latest Vercel production deploy of c3f89d3 is Ready</td><td>James</td></tr>
+<tr><td>6</td><td>Smoke test: upload, extract, QBO pull, match, export</td><td>James</td></tr>
+<tr><td>7</td><td>Decide the three extension questions; capture screenshot; submit 1.2.0 to the Web Store</td><td>Owner (business)</td></tr>
+<tr><td>8</td><td>Later: fix PR #23 Vercel check, set RunPod max workers, merge with USE_RUNPOD_OCR off, then enable on staging</td><td>James</td></tr></table>
+</main></body></html>
