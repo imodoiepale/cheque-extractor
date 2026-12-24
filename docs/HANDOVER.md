@@ -1,143 +1,172 @@
-# Kyriq build handover
+# Kyriq handover
 
-For a fresh session picking up the Kyriq v2 build. Self-contained: you should not need to read the
-conversation that produced it.
+Last updated 24 December 2026. Read this first on a new computer or in a new session. It is enough to
+carry on without the conversations that produced the work.
 
-Read `docs/STATUS.md` first for the full picture. This file is the action list.
-
----
-
-## What this project is
-
-Kyriq extracts data from scanned cheque PDFs using OCR, then reconciles those cheques against
-QuickBooks Online transactions. Next.js 16 frontend, Python FastAPI backend, Supabase Postgres, and a
-Manifest V3 Chrome extension that clears matched transactions inside QuickBooks.
-
-Client is Michael, reached through Ajay. Pilot firms are waiting to start.
+**This repository is public**, and so is its deploy mirror. Nothing secret or commercially private
+goes in it: no keys, client files, partner pricing or meeting notes. Where something lives outside
+the repo, this file names the place.
 
 ---
 
-## Where the work is
+## 1. What Kyriq is
 
-Branch `feat/v2-glass-redesign-trial-and-roles`, open as pull request #1 into `main`.
-37 commits, 729 files. The frontend deploys clean on Vercel.
+Kyriq reads cheques from bank statement PDFs and check images, matches them to QuickBooks Online,
+and clears the ones a person approves.
 
-Start by pulling both `main` and the branch. `docs/STATUS.md` and `CHECKLIST.md` are on `main`.
+| Part | Where | Runs on |
+|---|---|---|
+| Web app and API proxy | `frontend/` (Next.js 16, port 3080) | Vercel, https://kyriq.com |
+| OCR and processing | `backend/` (FastAPI, port 3090) | Railway |
+| Database and file storage | `supabase/` (Postgres, row-level security per tenant) | Supabase project `yqbmzerdagqevjdwhlwh` |
+| Chrome extension | `chrome-extension/` (Manifest V3) | Chrome Web Store |
+| Terminal client | `cli/kyriq.mjs` (`node cli/kyriq.mjs help`) | Local |
 
----
+The browser never calls the backend directly. Every call goes through `frontend/pages/api/*`,
+which checks the Supabase session first. Architecture detail is in `.claude/CLAUDE.md`, and a code
+graph is in `graphify-out/` (run `graphify query "<question>"`).
 
-## Do this first, before any code
-
-**Apply migrations 026 through 036 to Supabase.** Eleven migrations have never been run. They carry
-the trial clock and billing period, the usage ledger, upload fingerprints, complimentary grants,
-roles and multi-factor authentication, an anon-read security fix, the batches table, Stripe billing,
-email and QuickBooks health, history and retention, and the QuickBooks accounts table.
-
-Until they are applied, the reconciliation stepper, billing, email, history, trials and the company
-switchers are all written against tables that do not exist. Nothing can be tested before this.
-
-**You do not need the Supabase CLI or any local credentials.** Two machines have now stalled on
-exactly that, so the migrations are bundled ready to paste:
-
-> Open the Supabase dashboard, go to the SQL editor, paste the whole of
-> `supabase/APPLY_PENDING_MIGRATIONS.sql`, and run it once.
-
-That file contains all twelve migrations (026 to 037) in order inside a single transaction. If any statement
-fails, nothing is applied and you get the error, so a partial state is not possible. Every migration
-is idempotent, so running it twice is harmless. It is generated from `supabase/migrations/`, which
-remains the source of truth; do not hand-edit the bundle.
-
-If you do have the CLI and credentials, applying them individually in numeric order is equally fine.
-
-After applying, confirm with an anon-key request against each new table and assert it returns zero
-rows. That is both the smoke test and the security check.
+People: **James** owns the build. **Michael** is the client, tester and partner contact.
 
 ---
 
-## Then the remaining code
+## 2. Setting up a new computer
 
-In rough priority order. All of it sits on the branch above.
-
-1. **The auto-approve threshold has no home in the interface.** The matching preferences panel was
-   removed from Settings at the client's request, but the one control meant to survive was never
-   placed. It belongs next to the Approve All button on the Review step, where it is actually used.
-
-2. **Per-page checkboxes for bank statement pages.** Currently the user picks a contiguous page
-   range. It should be checkboxes, defaulted to the pages where cheques were detected. The backend
-   already returns a per-page `checks_on_page` count from the analyze endpoint.
-
-3. **Trial meter in the app.** Show days remaining and checks remaining. The trial clock and usage
-   ledger land with migrations 026 and 027.
-
-4. **One trial per QuickBooks company.** Stops someone opening repeat free trials with new email
-   addresses. Key off the QuickBooks realm id, plus verified email and a disposable-domain block.
-
-5. **Verify the Chrome extension.** A commit claims it matches the app, but it has never been checked
-   by hand and the checklist still shows five open items. Load it unpacked, open a QuickBooks register
-   and a reconcile page, and watch the side panel. Treat as unverified until then.
+1. Clone: `git clone https://github.com/imodoiepale/cheque-extractor.git`, then add the deploy remote
+   with `git remote add itax https://github.com/iTaxhub/check-extractor.git`.
+2. Sign in to GitHub CLI: `gh auth login`. Both repositories need push access.
+3. Recreate the env files from your password manager. They are not in git and never should be:
+   - `.env` (root): Supabase URL, anon key, service role key, Intuit client id and secret, Gemini
+     keys, OpenAI key, Stripe secret and webhook secret, Resend key, RunPod keys, Railway and Vercel
+     tokens.
+   - `frontend/.env.local`: the `NEXT_PUBLIC_*` values plus the server keys the API routes use.
+   - Template with the backend variable names: `.env.railway.example`.
+4. Install: `npm install` (root), then `cd frontend && npm install`, then
+   `cd ../backend && pip install -r requirements.txt`.
+5. Run: `npm run dev` starts both services. The backend needs Poppler and Tesseract installed.
+6. Optional tools: Python with `graphify`, `python-docx`, `pymupdf`, `pillow` and `beautifulsoup4`
+   (partner documents), and Google Chrome (headless PDF builds and store screenshots).
 
 ---
 
-## Verification, none of which has been run
+## 3. How work is released
 
-- The Stripe acceptance list in `STRIPE-BILLING-REQUIREMENTS.md` section 14, in Test Mode.
-- Role matrix as User, Administrator and Super Admin, tested by calling endpoints directly rather
-  than by checking whether menu items are hidden.
-- An anon-key request returning zero rows for every new table.
-- Extension tested by hand on a QuickBooks sandbox.
-- Responsive pass at 1440px and 400px.
-- `cd frontend && npm run type-check && npm run lint && npm run build`.
+1. Branch from `main` (`fix/…`, `feat/…`, `docs/…`).
+2. Verify: `cd frontend && npm run type-check && npm run lint && npm run build`. For the extension,
+   also run `node --check` on changed files and `node chrome-extension/check-match-review.mjs`.
+3. Commit through the hooks. Never use `--no-verify`. Subjects say why, for example
+   `fix(match): bank-feed cheques with no payee could never be a clean match`.
+4. Open a pull request on `imodoiepale/cheque-extractor`, then squash-merge it.
+5. **Deploy:** `git push itax main`. Vercel builds from the `iTaxhub/check-extractor` mirror.
+   Pushing to `origin` alone does not deploy.
+6. **Extension releases:** bump `version` in `chrome-extension/manifest.json`, then zip to
+   `dist/kyriq-extension-<version>.zip` using the previous zip's file list. Leave out
+   `store-assets/`. Upload the zip by hand in the Chrome Web Store dashboard.
 
----
-
-## Not your job, leave these
-
-These need account access the client or James holds:
-
-- `REQUIRE_AUTH=true` on the Railway backend.
-- Supabase custom SMTP through Resend, and the site URL correction.
-- SPF, DKIM and DMARC on `updates.kyriq.com`.
-- Stripe product and price IDs into environment variables, Test and Live separately.
-- Google Workspace verification, and `kyriq.com` in Search Console for the Chrome listing.
-- Confirming the Intuit app sits under the client's account with production keys.
-
-Blocked on assets that never arrived: the logo files (brand colours Indigo `#6366f1` and Emerald
-`#10b981` are already applied, the files themselves were never added) and the 15-question FAQ copy,
-whose section exists on the website but is deliberately empty.
+Database changes: migrations live in `supabase/migrations/` and are applied by hand in the Supabase
+SQL editor. There is no migration runner. Every migration must be safe to run twice. Production reads
+for diagnosis use the service key from `.env` through a small Python script, read-only, with narrow
+column selects. Writes to production are pasted into the SQL editor by a person, never run by a script.
 
 ---
 
-## House rules for this repo
+## 4. Where things stand (24 December 2026)
+
+### Live now
+
+| Version | What |
+|---|---|
+| Web `9841975` | Checks with no payee (only date, number and amount, as bank-feed checks often arrive) can now be clean matches. Signup badge reads "Your data is sent over HTTPS" instead of an unsupported SOC 2 claim. |
+| Extension 1.2.33 | Company switching turns other companies off first, then the target on, and rolls back on failure. Date filter defaults to mm/dd/yyyy and clears on reset. |
+| Extension 1.2.34 | Built (`dist/kyriq-extension-1.2.34.zip`), carrying the no-payee match fix. **Not yet uploaded to the Chrome Web Store.** |
+
+Recent pull requests, newest first: #128 no-payee matching, #127 SOC 2 badge, #126 company switching
+and the October/December filter, #125 store slides, #124 Intuit's 45-second query timeout, #123 app
+sizing pass, #122 Reports counting checks.
+
+### Waiting on a person
+
+- **Upload extension 1.2.34** and the five store slides in `chrome-extension/store-assets/screenshots/`
+  to the Chrome Web Store.
+- **Intuit permission for SmartCode** (see section 5). The request has not been sent yet.
+- **Older documents still mention SOC 2**: `docs/quickbooks-production/APP-DESCRIPTIONS.md` and
+  `COMPLIANCE-STATEMENTS.md` (which also claims annual penetration testing), and
+  `chrome-extension/WEB-STORE-SUBMISSION.md`. If that text was submitted to Intuit or Google, those
+  listings need correcting. Kyriq holds no SOC 2 report of its own; its hosting providers do.
+- **Demo account allowance**: a recent screenshot showed 312 of 250 checks used. Raise it before
+  any demo.
+
+### Known problems, not yet fixed
+
+- `node chrome-extension/check-parity.mjs` fails on `main`: the extension asks for
+  `https://*.intuit.com/*`. Narrow it to the origins actually used before Intuit reviews anything.
+- `chrome-extension/check-reconcile-tick.mjs` is timing-sensitive and fails about one run in three.
+- `service-worker.js` has a path that would create a Purchase in QuickBooks from a bank-feed
+  `BankTransaction`. QuickBooks cannot return those through its API, so it probably never runs, but it
+  contradicts the rule that Kyriq never creates a check. Remove it.
+- Company switching (1.2.33) has not been tried on live companies.
+- 18,000 checks a month for one client is untested. The largest job so far is 327 checks; one run
+  read 283 checks from 50 pages in 2 min 42 s. Bulk approval runs three at a time.
+
+---
+
+## 5. SmartCode (proposed next product)
+
+The spec is `Kyriq_SmartCode_Developer_Specification_v1.3.docx` from Michael, dated 23 December 2026.
+It is **not in the repo**. Ask Michael for a copy. It proposes suggesting payee, memo and GL category for
+checks that arrive with only a date, number and amount.
+
+- **Main workflow (reading and filling Pending bank-feed rows): blocked.** QuickBooks has no API
+  for Pending (For Review) rows, and Intuit's Developer Terms section 3.1 ban scraping. Do not build or
+  test it until Intuit gives written permission covering Kyriq by name. The spec's Appendix A has the
+  request text.
+- **Backup workflow: allowed today.** The user posts check-only rows to Uncategorized Expense, then
+  Kyriq updates payee, memo and category on those posted Purchases through the API.
+- **Already exists:** OCR, full and partial number matching, duplicate flags, editing and the QuickBooks
+  update path for posted transactions, login, companies and Stripe.
+- **New work:** vendor suggestion from the QuickBooks vendor list, category from that vendor's history,
+  the extra duplicate cases in spec section 2.3, a separate SmartCode workspace and a standalone plan.
+- **Disclose to Intuit in the same request:** the current extension already automates QuickBooks
+  pages. It ticks the cleared box on the reconcile page and sets cleared status in the register for
+  rows a person approved. On bank-feed and transaction pages it only reads rows to show a badge.
+
+---
+
+## 6. Kept outside this repository
+
+| What | Where | Why not here |
+|---|---|---|
+| Env files and keys | Password manager | Secrets |
+| Partner meeting kit (overview, leaflet, private brief; HTML sources and build scripts) | James's PC: `docs/partner-kit/` and `dist/partner-kit/` (PDF and Word). Gitignored. | Partner and pricing strategy; the brief is for the Kyriq team only |
+| Sample client statements | James's PC: `docs/testfiles/`. Gitignored. | Real bank documents |
+| SmartCode spec | From Michael | Client document |
+| Supabase, Vercel, Railway, Stripe, Intuit Developer and Chrome Web Store accounts | Their dashboards | Account access |
+
+Copy the partner kit to the new computer by hand if it is still needed. Rebuild with
+`python docs/partner-kit/build.py`, then `python docs/partner-kit/build_docx.py`.
+
+Open branches not merged into `main`, all from October and probably stale: `chore/full-db-script`,
+`chore/gemini-model-bench`, `docs/intuit-assessment-guide`, `seo/master-plan`. Check each before
+deleting it. Old worktrees sit in sibling folders named `cheque-extractor-*` on James's PC.
+
+---
+
+## 7. House rules
 
 Breaking these has caused shipped bugs here before.
 
 - Every write carries `tenant_id`. If a write succeeds but does not persist, suspect row-level
   security first.
-- Check table and column names against `supabase/migrations/` before writing any query.
-- Every migration must be idempotent.
-- QuickBooks OAuth credential resolution must stay identical in `auth.ts` and `callback.ts`, and
-  every value trimmed.
-- QuickBooks updates go out sparse, and empty 204 response bodies must be handled.
-- Extension actions must never fan out to rows the user did not click.
-- A 200 is not proof of success. Assert on the parsed shape.
-
-Verify with `cd frontend && npm run type-check && npm run lint && npm run build`. There is no real
-test suite. The backend runs with `uvicorn api_server:app --port 3090 --reload`.
-
----
-
-## One piece of noise to ignore
-
-Pull request #1 shows a failing check named "Vercel – cheque-extractor-backend". The Python backend
-runs on Railway and has no Vercel configuration in the repo. That check comes from a stray Vercel
-project pointed at this repository and should be deleted in the Vercel dashboard. It is not a code
-problem. The frontend check passes.
-
----
-
-## A note on the checklist
-
-`CHECKLIST.md` understates progress. It reads 69 done against 74 open, but the last nine commits
-landed after it was last updated, so sections 3, 4, 9 and 13 show as open while being built. It was
-left unedited deliberately to avoid conflicting with active work on the branch. Reconcile it once you
-are the only session working there.
+- Check table and column names against `supabase/migrations/` before writing a query. The tables are
+  `check_jobs`, `checks`, `matches` and `audit_logs`; tables named `jobs` and `match_audit_log` do not exist.
+- QuickBooks tokens live in `qb_connections` (preferred) and `integrations` (legacy). Refreshes
+  update both. Only one company may be active per tenant (`idx_qb_connections_one_active`).
+- QuickBooks OAuth credential resolution stays identical in `auth.ts` and `callback.ts`, with every
+  value trimmed.
+- QuickBooks updates are sparse. Handle empty 204 bodies. Queries use `minorversion=73` and pages of
+  1,000. Each page must finish within Intuit's 45-second limit.
+- Extension actions never fan out to rows the user did not click. Kyriq never posts, creates or
+  deletes a check in QuickBooks.
+- Marketing and legal text claims only what can be shown. No SOC 2, penetration-test or accuracy
+  claims without a report or measurement behind them.
+- Several files use Windows line endings. Scripted edits must detect and keep them.
