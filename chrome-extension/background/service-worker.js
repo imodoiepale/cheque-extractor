@@ -921,7 +921,10 @@ function scoreMatch(check, qbTxn) {
     flags.push({ type: 'payee', message: `Payee differs: "${check.payee}" vs "${qbTxn.payee}"` });
   }
 
-  const score = Math.min(reasons.amount + reasons.checkNumber + reasons.date + reasons.payee, 100);
+  // A bank-feed cheque often reaches QB with only a date, number and amount. With no
+  // name on one side there is nothing to compare, so score the other 85 points out of 100.
+  const raw = reasons.amount + reasons.checkNumber + reasons.date + reasons.payee;
+  const score = Math.min(payeeKey(check.payee) && payeeKey(qbTxn.payee) ? raw : Math.round(raw * 100 / 85), 100);
   return { score, reasons, flags, amtDiff: diff };
 }
 

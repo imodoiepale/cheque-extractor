@@ -98,4 +98,21 @@ const kept = markDuplicates([
 ]);
 assert.deepEqual(kept.map(r => r.status), ['approved', 'duplicate']);
 
+// A bank-feed cheque often reaches QB with only a date, number and amount (no payee).
+// An exact number, amount and date is a clean match; a missing name is not a reason to hold it.
+const bare = { doc_number: '2018', amount: 150, txn_date: '2026-12-18', payee: null };
+const img = { check_number: '2018', amount: 150, check_date: '2026-12-18', payee: 'Cedar Supply' };
+const ok = scoreMatch(img, bare);
+assert.equal(statusFromScore(ok.score, ok.flags), 'matched', `no-payee exact cheque must match, got ${ok.score}`);
+// Missing a name scores as if the name were right: 1 day apart matches, as it does with a payee.
+const near = scoreMatch({ ...img, check_date: '2026-12-17' }, bare);
+assert.equal(statusFromScore(near.score, near.flags), 'matched', `no-payee cheque 1 day apart must match, got ${near.score}`);
+// Without a payee, the number and amount still have to agree.
+const wrongNo = scoreMatch({ ...img, check_number: '2081' }, bare);
+assert.notEqual(statusFromScore(wrongNo.score, wrongNo.flags), 'matched', 'a different number must not match');
+const wrongAmt = scoreMatch({ ...img, amount: 15 }, bare);
+assert.notEqual(statusFromScore(wrongAmt.score, wrongAmt.flags), 'matched', 'a different amount must not match');
+const noNo = scoreMatch({ ...img, check_number: null }, bare);
+assert.notEqual(statusFromScore(noNo.score, noNo.flags), 'matched', 'amount and date alone must not match');
+
 console.log('check-match-review: ok');

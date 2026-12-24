@@ -215,7 +215,11 @@ export function scoreMatch(
   else if (payeeSim >= 50) reasons.payee = 4;
   else reasons.payee = 0;
 
-  const total = reasons.amount + reasons.checkNumber + reasons.date + reasons.payee;
+  // A bank-feed cheque often reaches QB with only a date, number and amount. With no
+  // name on one side there is nothing to compare, so score the other 85 points out of 100.
+  const raw = reasons.amount + reasons.checkNumber + reasons.date + reasons.payee;
+  const hasName = (s?: string | null) => !!s && /[a-z0-9]/i.test(s);
+  const total = hasName(check.payee) && hasName(qbTxn.payee) ? raw : Math.round((raw * 100) / 85);
 
   return {
     score: Math.min(total, 100),
